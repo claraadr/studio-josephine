@@ -196,11 +196,30 @@ const formats = formatsBento(projets.length);
     background: color-mix(in srgb, var(--c-print) 60%, transparent);
   }
 
-  /* Actif, pour tous les boutons : bordeaux plein, texte lin (maquette, « Tous ») */
+  /* Actif : « Tous » en bordeaux plein, texte lin (maquette) ;
+     une famille dans sa couleur pleine, texte bordeaux (≥ 4,5 : 1 sur les trois couleurs) */
   .filtre[aria-pressed='true'] {
     border-color: var(--c-bordeaux);
     background: var(--c-bordeaux);
     color: var(--c-lin);
+  }
+
+  .filtre--branding[aria-pressed='true'] {
+    border-color: var(--c-branding);
+    background: var(--c-branding);
+    color: var(--c-bordeaux);
+  }
+
+  .filtre--webdesign[aria-pressed='true'] {
+    border-color: var(--c-webdesign);
+    background: var(--c-webdesign);
+    color: var(--c-bordeaux);
+  }
+
+  .filtre--print[aria-pressed='true'] {
+    border-color: var(--c-print);
+    background: var(--c-print);
+    color: var(--c-bordeaux);
   }
 
   /* ---------- Grille bento ---------- */
