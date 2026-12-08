@@ -34,7 +34,7 @@ avis:
   role: Fondatrice
   ordre: 1
 couverture:
-  image: ../../../assets/projets/atelier-berlot-packaging-boites-biscuits-sales.webp
+  image: ../../../assets/projets/atelier-berlot/atelier-berlot-packaging-boites-biscuits-sales.webp
   alt: Boîtes de biscuits salés Atelier Berlot, une couleur par saveur
 ---
 ## Contexte
