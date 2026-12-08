@@ -6,16 +6,14 @@ client: "Camping du Futur"
 secteur: "Camping familial, à Avanton, près du Futuroscope"
 annee:
 role: "Plateforme de marque et identité, du logo à la charte, jusqu’à la signalétique"
-familles: [branding]
 disciplines: ["Branding"]
 ordre: 2
 accueil: true
 conclusion: "[À COMPLÉTER : la phrase qui ferme la page, « Ce projet m’a permis… »]"
 
-# Carte sur l’accueil
+# Carte sur l’accueil (ses cartouches sont les disciplines)
 accroche: "Camping · Avanton, près du Futuroscope"
 extrait: "Un camping familial en pleine transformation, qui voulait une image à la hauteur de ses ambitions. J’ai construit sa plateforme de marque et son identité, du logo à la charte, jusqu’à la signalétique."
-etiquettes: ["Branding"]
 
 # Avis du client (section « Ces entreprises m’ont fait confiance »)
 logo: "../../../assets/projets/camping-du-futur/logo.png"

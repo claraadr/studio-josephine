@@ -8,7 +8,7 @@ import Visuel from '../../components/Visuel.astro';
 import Galerie from '../../components/Galerie.astro';
 import Cartouche from '../../components/Cartouche.astro';
 import Fleche from '../../components/Fleche.astro';
-import { projetsTries, nomFamille, autresDisciplines, numero, type Projet } from '../../lib/projets';
+import { projetsTries, familleDiscipline, numero, type Projet } from '../../lib/projets';
 import { typo, typoHtml, marquerACompleter, texteHtml } from '../../lib/typographie.mjs';
 import { url } from '../../lib/url';
 
@@ -66,8 +66,8 @@ const fiche: [string, string][] = [
   ['Client', d.client],
   ['Secteur', d.secteur],
   ['Mon rôle', d.role],
-  ['Disciplines', d.disciplines.join(', ')],
 ];
+if (d.savoirFaire?.length) fiche.push(['Savoir-faire', d.savoirFaire.join(', ')]);
 if (d.annee) fiche.push(['Année', String(d.annee)]);
 
 const premiereLettre = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -86,18 +86,11 @@ const description = typo(`Étude de cas : ${premiereLettre(d.resume)}. ${d.role}
         <span class="cas-titre__sous">{typo(d.sousTitre)}</span>
       </h1>
       <div class="cas-etiquettes">
-        <ul class="cartouches" aria-label="Familles et disciplines">
+        <ul class="cartouches" aria-label="Disciplines">
           {
-            d.familles.map((f) => (
+            d.disciplines.map((discipline) => (
               <li>
-                <Cartouche famille={f}>{nomFamille(f)}</Cartouche>
-              </li>
-            ))
-          }
-          {
-            autresDisciplines(projet).map((discipline) => (
-              <li>
-                <Cartouche>{typo(discipline)}</Cartouche>
+                <Cartouche famille={familleDiscipline(discipline)}>{discipline}</Cartouche>
               </li>
             ))
           }

@@ -26,7 +26,7 @@ const texture = await getImage({ src: vichy, format: 'webp', width: 736, quality
 {
   projets.length > 0 && (
     <section class="avis" aria-labelledby="avis-titre" style={`--vichy: url('${texture.src}')`}>
-      <h2 id="avis-titre">{typo(titre)}</h2>
+      <h2 id="avis-titre" class="titre-section">{typo(titre)}</h2>
       <div class="avis__piste" id="avis-piste" role="region" aria-label="Avis des clients" tabindex="0">
         {projets.map((p) => (
           <article class="avis__carte" aria-label={p.data.avis?.nom ? `Avis de ${p.data.avis.nom}, ${p.data.titre}` : `Avis, ${p.data.titre}`}>
@@ -101,7 +101,6 @@ const texture = await getImage({ src: vichy, format: 'webp', width: 736, quality
   .avis h2 {
     width: min(75rem, 100% - 2 * var(--marge));
     margin-inline: auto;
-    font-size: clamp(1.75rem, 1.1rem + 1.8vw, 2.375rem);
     text-align: center;
   }
 

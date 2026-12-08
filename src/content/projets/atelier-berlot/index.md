@@ -6,18 +6,17 @@ client: "Atelier Berlot"
 secteur: "Biscuiterie artisanale bio"
 annee:
 role: "Conception web, de la définition du besoin aux maquettes graphiques"
-familles: [webdesign, print]
-disciplines: ["Webdesign", "Gestion de projet", "Packaging"]
+disciplines: ["Packaging", "Webdesign"]
+savoirFaire: ["Gestion de projet"]
 ordre: 3
 accueil: true
 credits:
   - "Photographies du site : Atelier Berlot"
 conclusion: "Ce projet m’a permis d’intervenir sur l’ensemble de la conception web, du parcours utilisateur aux maquettes finales, tout en accompagnant la cliente dans le choix du prestataire chargé du développement du site."
 
-# Carte sur l’accueil
+# Carte sur l’accueil (ses cartouches sont les disciplines)
 accroche: "Biscuiterie artisanale bio et angevine"
 extrait: "Une biscuiterie bio qui passait autant de temps à emballer ses biscuits qu’à les préparer. J’ai créé les boîtes de sa gamme salée : une couleur par saveur, et un emballage beaucoup plus simple au quotidien."
-etiquettes: ["Packaging"]
 
 # Avis du client (section « Ces entreprises m’ont fait confiance »)
 logo: "../../../assets/projets/atelier-berlot/logo.png"

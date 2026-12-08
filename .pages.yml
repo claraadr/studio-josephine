@@ -28,7 +28,7 @@ content:
         filename: index.md
         hideDirs: nodes
       primary: titre
-      fields: [titre, familles, ordre, accueil]
+      fields: [titre, disciplines, ordre, accueil]
       sort: [ordre, titre]
       default:
         sort: ordre
@@ -67,23 +67,17 @@ content:
         label: "Votre rôle"
         type: string
         required: true
-      - name: familles
-        label: "Familles"
-        description: "Pour le filtre des réalisations et les cartouches colorés."
+      - name: disciplines
+        label: "Disciplines"
+        description: "Les cartouches du projet, dans l'ordre d'affichage. Ils décident aussi des filtres des réalisations : Branding → Branding ; Webdesign → Webdesign et UX/UI ; Print → Print et Packaging."
         type: select
         required: true
         options:
           multiple: true
-          values:
-            - value: branding
-              label: "Branding"
-            - value: webdesign
-              label: "Webdesign"
-            - value: print
-              label: "Print"
-      - name: disciplines
-        label: "Autres disciplines"
-        description: "Étiquettes neutres (Direction artistique, Graphisme…)."
+          values: [Branding, Webdesign, UX/UI, Print, Packaging]
+      - name: savoirFaire
+        label: "Savoir-faire"
+        description: "Facultatif. Texte libre (Direction artistique, Gestion de projet…), affiché dans la fiche de l'étude de cas. Sans effet sur les filtres."
         type: string
         list: true
       - name: ordre
@@ -115,13 +109,8 @@ content:
         type: string
       - name: extrait
         label: "Accueil : court texte"
-        description: "Sans texte, la carte reprend le sous-titre."
+        description: "Sans texte, la carte reprend le sous-titre. Les cartouches de la carte sont les disciplines."
         type: text
-      - name: etiquettes
-        label: "Accueil : étiquettes"
-        description: "Branding, Webdesign, UX/UI, Print, Packaging… colorées selon leur famille. Sans étiquette, la carte reprend les familles."
-        type: string
-        list: true
 
       # Avis du client
       - name: logo
@@ -380,6 +369,37 @@ content:
             label: "Bouton"
             type: string
             required: true
+
+  # ---------- Page Réalisations ----------
+  - name: realisations
+    label: "Page Réalisations"
+    description: "Les textes de la page Réalisations. Les projets, leurs visuels et leurs cartouches se modifient dans « Projets »."
+    type: file
+    path: src/data/realisations.json
+    format: json
+    fields:
+      - name: surtitre
+        label: "Petite ligne au-dessus du titre"
+        description: "Mise en capitales automatiquement."
+        type: string
+        required: true
+      - name: titre
+        label: "Titre"
+        type: string
+        required: true
+      - name: introduction
+        label: "Introduction"
+        type: text
+        required: true
+      - name: avisTitre
+        label: "Titre de la section des avis"
+        type: string
+        required: true
+      - name: contactTitre
+        label: "Titre de la bande d'appel au contact"
+        description: "Le texte et le bouton sont ceux de l'accueil."
+        type: string
+        required: true
 
   # ---------- Coordonnées ----------
   - name: studio

@@ -6,16 +6,15 @@ client: "Althode"
 secteur: "Accessoires de salle de bain, grande distribution"
 annee:
 role: "Création de la marque, de la réflexion stratégique aux supports imprimés et numériques"
-familles: [branding, webdesign, print]
-disciplines: ["Direction artistique", "Webdesign", "Graphisme"]
+disciplines: ["Branding", "Webdesign", "Print"]
+savoirFaire: ["Direction artistique", "Graphisme"]
 ordre: 1
 accueil: true
 conclusion: "Ce projet m’a permis d’accompagner la création de la marque de A à Z, de la réflexion stratégique jusqu’à la conception des supports imprimés et numériques."
 
-# Carte sur l’accueil
+# Carte sur l’accueil (ses cartouches sont les disciplines)
 accroche: "Marque d’accessoires d’hygiène made in France"
 extrait: "Une marque toute neuve, pensée pour se démarquer en rayon. J’ai créé son identité de A à Z, puis je l’ai déclinée sur les packagings, les supports de vente et le site."
-etiquettes: ["Branding", "Webdesign", "Packaging"]
 
 # Avis du client (section « Ces entreprises m’ont fait confiance »)
 logo: "../../../assets/projets/ehop/logo.svg"

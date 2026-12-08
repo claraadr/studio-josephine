@@ -1,7 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { FAMILLE_DE, type Discipline, type Famille } from './disciplines';
 
+export type { Discipline, Famille };
 export type Projet = CollectionEntry<'projets'>;
-export type Famille = Projet['data']['familles'][number];
 
 export const familles: { id: Famille; nom: string }[] = [
   { id: 'branding', nom: 'Branding' },
@@ -19,27 +20,13 @@ export async function projetsTries(): Promise<Projet[]> {
   return tous.sort((a, b) => a.data.ordre - b.data.ordre);
 }
 
-/** Disciplines qui ne répètent pas une famille : elles s'affichent en cartouches neutres. */
-export function autresDisciplines(projet: Projet): string[] {
-  const noms = new Set(projet.data.familles.map((f) => nomFamille(f).toLowerCase()));
-  return projet.data.disciplines.filter((d) => !noms.has(d.toLowerCase()));
-}
+/** Famille d'une discipline, qui donne sa couleur au cartouche. */
+export const familleDiscipline = (discipline: Discipline): Famille => FAMILLE_DE[discipline];
 
-/** Couleur d'une étiquette de discipline : celle de sa famille (maquette). */
-const FAMILLE_DES_ETIQUETTES: Record<string, Famille> = {
-  branding: 'branding',
-  'direction artistique': 'branding',
-  'identité de marque': 'branding',
-  webdesign: 'webdesign',
-  'ux/ui': 'webdesign',
-  'ux/ui design': 'webdesign',
-  print: 'print',
-  packaging: 'print',
-  graphisme: 'print',
-};
-
-export function familleEtiquette(etiquette: string): Famille | 'neutre' {
-  return FAMILLE_DES_ETIQUETTES[etiquette.trim().toLowerCase()] ?? 'neutre';
+/** Familles d'un projet, déduites de ses disciplines, dans l'ordre Branding, Webdesign, Print. */
+export function famillesDe(projet: Projet): Famille[] {
+  const presentes = new Set(projet.data.disciplines.map(familleDiscipline));
+  return familles.map((f) => f.id).filter((f) => presentes.has(f));
 }
 
 /** Numéro d'affichage sur deux chiffres : 01, 02… */

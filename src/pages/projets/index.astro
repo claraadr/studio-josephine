@@ -1,82 +1,98 @@
 ---
+/**
+ * Réalisations, d'après la maquette de Clara (export du 8 décembre 2026) : en-tête centré,
+ * filtres par famille, grille « bento » des projets, avis des clients et appel au contact.
+ * Textes : src/data/realisations.json (Pages CMS, « Page Réalisations »).
+ * Projets, visuels et disciplines : Pages CMS, « Projets ».
+ */
 import Base from '../../layouts/Base.astro';
-import CarteProjet from '../../components/CarteProjet.astro';
+import TuileProjet from '../../components/TuileProjet.astro';
+import CarrouselAvis from '../../components/CarrouselAvis.astro';
+import BandeContact from '../../components/BandeContact.astro';
 import { projetsTries, familles } from '../../lib/projets';
+import { formatsBento } from '../../lib/bento';
+import { typo } from '../../lib/typographie.mjs';
+import textes from '../../data/realisations.json';
 
 const projets = await projetsTries();
-const nombre = (famille: string) => projets.filter((p) => p.data.familles.includes(famille as never)).length;
+const formats = formatsBento(projets.length);
 ---
 
 <Base
-  titre="Réalisations"
-  description="Les réalisations de Clara Audureau en identité de marque, webdesign et print : le besoin de départ, la démarche et le résultat."
+  titre="Réalisations · Studio Joséphine, graphiste à Angers"
+  titreComplet
+  description="Identités visuelles, sites web, supports imprimés : découvrez les projets de Studio Joséphine, graphiste et webdesigner freelance à Angers."
 >
-  <header class="conteneur grille page-tete">
-    <h1>Réalisations</h1>
-    <p class="chapeau">
-      Identités de marque, sites et supports imprimés. Pour chaque projet, le besoin de départ et la démarche, pas
-      seulement le rendu.
-    </p>
-  </header>
+  <section class="realisations" aria-labelledby="realisations-titre">
+    <header class="realisations__tete">
+      <h1 class="realisations__surtitre">{typo(textes.surtitre)}</h1>
+      <h2 class="titre-section" id="realisations-titre">{typo(textes.titre)}</h2>
+      <p class="realisations__intro">{typo(textes.introduction)}</p>
+    </header>
 
-  <div class="conteneur">
-    <!-- Filtre : affiché seulement si JavaScript est actif ; sinon tous les projets restent visibles -->
-    <div class="filtres">
-      <div class="filtres__boutons" role="group" aria-label="Filtrer les projets par famille">
-        <button type="button" class="filtre" data-famille="" aria-pressed="true">
-          <svg class="filtre__coche" viewBox="0 0 14 12" aria-hidden="true" focusable="false"><path d="M1.5 6.6c1.4 1.2 2.6 2.4 3.6 3.7C7.4 6.8 9.9 3.9 12.6 1.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-          Tous <span class="filtre__nombre">{projets.length}</span>
-        </button>
-        {
-          familles.map((f) => (
-            <button type="button" class="filtre" data-famille={f.id} aria-pressed="false">
-              <svg class="filtre__coche" viewBox="0 0 14 12" aria-hidden="true" focusable="false">
-                <path
-                  d="M1.5 6.6c1.4 1.2 2.6 2.4 3.6 3.7C7.4 6.8 9.9 3.9 12.6 1.4"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-              <span class={`pastille pastille--${f.id}`} aria-hidden="true" />
-              {f.nom} <span class="filtre__nombre">{nombre(f.id)}</span>
-            </button>
-          ))
-        }
-      </div>
-      <p class="filtres__etat legende" role="status"></p>
+    <!-- Filtres : affichés seulement quand JavaScript est actif ; sinon tous les projets restent visibles -->
+    <div class="filtres" role="group" aria-label="Filtrer les projets">
+      <button type="button" class="filtre filtre--tous" data-famille="" aria-pressed="true" aria-controls="bento">
+        Tous
+      </button>
+      {
+        familles.map((f) => (
+          <button
+            type="button"
+            class={`filtre filtre--${f.id}`}
+            data-famille={f.id}
+            aria-pressed="false"
+            aria-controls="bento"
+          >
+            {f.nom}
+          </button>
+        ))
+      }
     </div>
+    <p class="visually-hidden" role="status" aria-live="polite" data-annonce></p>
 
-    <div class="liste-projets" id="liste-projets">
-      {projets.map((projet, i) => <CarteProjet projet={projet} index={i} niveau="h2" />)}
-    </div>
-  </div>
+    <ul class="bento" id="bento" role="list">
+      {projets.map((projet, i) => <TuileProjet projet={projet} format={formats[i]} />)}
+    </ul>
+  </section>
+
+  <CarrouselAvis titre={textes.avisTitre} />
+
+  <BandeContact titre={textes.contactTitre} />
 </Base>
 
 <script>
-  const zone = document.querySelector<HTMLElement>('.filtres');
-  const liste = document.getElementById('liste-projets');
-  if (zone && liste) {
-    const boutons = [...zone.querySelectorAll<HTMLButtonElement>('button[data-famille]')];
-    const cartes = [...liste.querySelectorAll<HTMLElement>('.carte')];
-    const etat = zone.querySelector('.filtres__etat');
+  import { formatsBento, FORMATS } from '../../lib/bento';
+
+  const filtres = document.querySelector<HTMLElement>('.filtres');
+  const bento = document.getElementById('bento');
+  const annonce = document.querySelector<HTMLElement>('[data-annonce]');
+
+  if (filtres && bento) {
+    const boutons = [...filtres.querySelectorAll<HTMLButtonElement>('button[data-famille]')];
+    const tuiles = [...bento.querySelectorAll<HTMLElement>('.tuile')];
 
     const appliquer = (famille: string, annoncer = true) => {
-      let n = 0;
-      for (const carte of cartes) {
-        const visible = !famille || (carte.dataset.familles ?? '').split(' ').includes(famille);
-        carte.hidden = !visible;
-        if (visible) {
-          // Le rythme des formats repart de zéro sur les projets affichés
-          carte.classList.remove('carte--r1', 'carte--r2', 'carte--r3', 'carte--r4');
-          carte.classList.add(`carte--r${(n % 4) + 1}`);
-          n += 1;
-        }
-      }
+      const visibles = tuiles.filter((t) => !famille || (t.dataset.familles ?? '').split(' ').includes(famille));
+      for (const t of tuiles) t.hidden = !visibles.includes(t);
+
+      // Le motif repart des tuiles visibles (nth-child compterait aussi les tuiles masquées)
+      const formats = formatsBento(visibles.length);
+      visibles.forEach((t, i) => {
+        for (const f of FORMATS) t.classList.remove(`tuile--${f}`);
+        t.classList.add(`tuile--${formats[i]}`);
+      });
+
       for (const b of boutons) b.setAttribute('aria-pressed', String(b.dataset.famille === famille));
-      if (annoncer && etat) etat.textContent = n > 1 ? `${n} projets affichés` : `${n} projet affiché`;
+
+      if (annoncer && annonce) {
+        const n = visibles.length;
+        const nom = boutons.find((b) => b.dataset.famille === famille)?.textContent?.trim();
+        const nombre = n > 1 ? `${n} projets affichés` : n === 1 ? '1 projet affiché' : 'Aucun projet';
+        annonce.textContent = famille ? `${nom} : ${nombre}` : `Tous les projets : ${nombre}`;
+      }
+
+      // Adresse partageable : /projets/?famille=print
       const adresse = new URL(window.location.href);
       if (famille) adresse.searchParams.set('famille', famille);
       else adresse.searchParams.delete('famille');
@@ -84,13 +100,43 @@ const nombre = (famille: string) => projets.filter((p) => p.data.familles.includ
     };
 
     for (const b of boutons) b.addEventListener('click', () => appliquer(b.dataset.famille ?? ''));
+
     const demandee = new URL(window.location.href).searchParams.get('famille');
     if (demandee && boutons.some((b) => b.dataset.famille === demandee)) appliquer(demandee, false);
   }
 </script>
 
 <style>
-  /* Visible dès le premier affichage quand JavaScript est actif (classe « js »), pour ne rien décaler */
+  .realisations {
+    width: min(75rem, 100% - 2 * var(--marge));
+    margin-inline: auto;
+    padding-block: clamp(2.5rem, 1.5rem + 3.5vw, 4.75rem) clamp(4.5rem, 1rem + 12.3vw, 12.625rem);
+  }
+
+  /* ---------- En-tête : 16 px entre chaque élément ---------- */
+  .realisations__tete {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  /* Le H1 est le surtitre (maquette) : même style que la petite ligne du premier écran de l'accueil */
+  .realisations__surtitre {
+    font-family: var(--font-texte);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  .realisations__intro {
+    max-inline-size: 34.7rem; /* 555 px */
+    line-height: 1.31;
+  }
+
+  /* ---------- Filtres ---------- */
   .filtres {
     display: none;
   }
@@ -98,57 +144,119 @@ const nombre = (famille: string) => projets.filter((p) => p.data.familles.includ
   :global(.js) .filtres {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-s) var(--space-m);
-    padding-bottom: var(--space-xl);
-  }
-
-  .filtres__boutons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
+    gap: 0.75rem;
+    margin-top: 3rem;
   }
 
   .filtre {
     display: inline-flex;
     align-items: center;
-    gap: 0.5em;
-    min-height: var(--cible-min);
-    padding: 0.45em 1.05em;
+    min-height: 1.875rem; /* 30 px */
+    padding: 0.2em 1rem 0.15em;
     border: 1px solid var(--c-bordeaux);
-    border-radius: var(--rayon-main);
+    border-radius: 999px;
     background: transparent;
     color: var(--c-bordeaux);
-    font: 500 var(--step--1) / 1.2 var(--font-texte);
+    font: 500 0.875rem / 1.2 var(--font-texte);
+    letter-spacing: 0.08em; /* comme les cartouches */
+    text-transform: uppercase;
     cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
   }
 
-  .filtre:hover {
-    background: color-mix(in srgb, var(--c-bordeaux) 6%, var(--c-lin));
+  /* Inactif : filet de la couleur de la famille, fond de cette couleur à 30 % */
+  .filtre--branding {
+    border-color: var(--c-branding);
+    background: color-mix(in srgb, var(--c-branding) 30%, transparent);
   }
 
-  .filtre__coche {
-    display: none;
-    width: 0.95em;
-    height: auto;
+  .filtre--webdesign {
+    border-color: var(--c-webdesign);
+    background: color-mix(in srgb, var(--c-webdesign) 30%, transparent);
   }
 
-  /* État actif : fond plein, coche et nombre en gras — pas seulement une couleur */
+  .filtre--print {
+    border-color: var(--c-print);
+    background: color-mix(in srgb, var(--c-print) 30%, transparent);
+  }
+
+  .filtre--tous:hover {
+    background: color-mix(in srgb, var(--c-bordeaux) 8%, transparent);
+  }
+
+  .filtre--branding:hover {
+    background: color-mix(in srgb, var(--c-branding) 60%, transparent);
+  }
+
+  .filtre--webdesign:hover {
+    background: color-mix(in srgb, var(--c-webdesign) 60%, transparent);
+  }
+
+  .filtre--print:hover {
+    background: color-mix(in srgb, var(--c-print) 60%, transparent);
+  }
+
+  /* Actif, pour tous les boutons : bordeaux plein, texte lin (maquette, « Tous ») */
   .filtre[aria-pressed='true'] {
+    border-color: var(--c-bordeaux);
     background: var(--c-bordeaux);
     color: var(--c-lin);
   }
 
-  .filtre[aria-pressed='true'] .filtre__coche {
-    display: block;
+  /* ---------- Grille bento ---------- */
+  .bento {
+    --ecart: 1.5rem; /* 24 px */
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ecart);
+    margin-top: 3rem;
+    padding: 0;
+    list-style: none;
   }
 
-  .filtre[aria-pressed='true'] .filtre__nombre {
-    font-weight: 600;
+  :global(.js) .bento {
+    margin-top: 1.5rem;
   }
 
-  .filtre__nombre {
-    font-variant-numeric: tabular-nums;
-    opacity: 0.85;
+  /* Mobile : une tuile par ligne */
+  .bento > :global(.tuile) {
+    flex: 0 0 100%;
+    height: 20rem; /* 320 px */
+  }
+
+  /* Tablette : deux tuiles égales par ligne ; une tuile seule prend toute la largeur */
+  @media (min-width: 40em) {
+    .bento > :global(.tuile) {
+      flex: 1 1 calc((100% - var(--ecart)) / 2 - 1px);
+      height: 22.5rem; /* 360 px */
+    }
+
+    .bento > :global(.tuile--pleine) {
+      flex-basis: 100%;
+    }
+  }
+
+  /* Grand écran : le motif de la maquette (1/3 + 2/3, 1/2 + 1/2, 2/3 + 1/3), 440 px de haut.
+     Le pixel retiré évite un retour à la ligne par arrondi ; flex-grow le rend, au prorata. */
+  @media (min-width: 64em) {
+    .bento > :global(.tuile) {
+      height: 27.5rem;
+    }
+
+    .bento > :global(.tuile--tiers) {
+      flex: 1 1 calc((100% - var(--ecart)) / 3 - 1px);
+    }
+
+    .bento > :global(.tuile--deux-tiers) {
+      flex: 2 1 calc((100% - var(--ecart)) * 2 / 3 - 2px);
+    }
+
+    .bento > :global(.tuile--moitie) {
+      flex: 1 1 calc((100% - var(--ecart)) / 2 - 1px);
+    }
+
+    .bento > :global(.tuile--pleine) {
+      flex: 1 1 100%;
+    }
   }
 </style>

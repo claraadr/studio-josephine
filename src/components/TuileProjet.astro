@@ -1,0 +1,231 @@
+---
+/**
+ * Une tuile de la grille des réalisations (maquette) : le visuel de couverture (Pages CMS,
+ * « Couverture »), un dégradé bordeaux, le nom du projet et ses disciplines. Toute la tuile est un lien.
+ * Au survol et au focus clavier : le visuel zoome, le dégradé monte et une flèche apparaît.
+ */
+import Visuel from './Visuel.astro';
+import Cartouche from './Cartouche.astro';
+import Fleche from './Fleche.astro';
+import { url } from '../lib/url';
+import { typo } from '../lib/typographie.mjs';
+import { familleDiscipline, famillesDe, type Projet } from '../lib/projets';
+import type { FormatTuile } from '../lib/bento';
+
+interface Props {
+  projet: Projet;
+  format: FormatTuile;
+}
+
+const { projet, format } = Astro.props;
+const d = projet.data;
+---
+
+<li class={`tuile tuile--${format}`} data-familles={famillesDe(projet).join(' ')}>
+  <a class="tuile__lien" href={url(`/projets/${projet.id}/`)}>
+    <div class="tuile__visuel">
+      {
+        d.couverture?.image ? (
+          <Visuel
+            image={d.couverture.image}
+            alt={d.couverture.alt}
+            sizes="(min-width: 64em) 49rem, (min-width: 40em) 50vw, 100vw"
+          />
+        ) : (
+          <div class="tuile__vide" />
+        )
+      }
+    </div>
+    <span class="tuile__voile" aria-hidden="true"></span>
+    <div class="tuile__texte">
+      <h2 class="tuile__titre">{typo(d.titre)}</h2>
+      <ul class="cartouches tuile__cartouches" aria-label="Disciplines">
+        {
+          d.disciplines.map((discipline) => (
+            <li>
+              <Cartouche famille={familleDiscipline(discipline)}>{discipline}</Cartouche>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <span class="tuile__fleche"><Fleche /></span>
+  </a>
+</li>
+
+<style>
+  /*
+   * Le dégradé est réparti sur deux couches : au-dessus du texte (.tuile__voile) et derrière lui
+   * (.tuile__texte). Les repères sont en unités de la tuile (cqh) :
+   * transparent à 40 %, 75 % d'opacité à 70 %, 90 % en bas. Si le texte monte plus haut que 70 %
+   * (titre sur deux lignes, cartouches à la ligne), le dégradé monte avec lui : derrière le nom et
+   * les cartouches, l'opacité ne descend jamais sous 70 %.
+   * Au survol, les trois opacités glissent vers 40 %, 70 % et 100 % : un dégradé de 0 à 100 %.
+   */
+  @property --voile-40 {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @property --voile-70 {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0.75;
+  }
+
+  @property --voile-100 {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0.9;
+  }
+
+  .tuile[hidden] {
+    display: none;
+  }
+
+  .tuile__lien {
+    --voile-40: 0;
+    --voile-70: 0.75;
+    --voile-100: 0.9;
+    --sortie: cubic-bezier(0.22, 1, 0.36, 1); /* démarre vite, ralentit à la fin */
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 1rem;
+    container-type: size;
+    color: var(--c-lin);
+    text-decoration: none;
+    isolation: isolate;
+    transition:
+      --voile-40 0.4s var(--sortie),
+      --voile-70 0.4s var(--sortie),
+      --voile-100 0.4s var(--sortie);
+  }
+
+  .tuile__lien:focus-visible {
+    outline: var(--focus);
+    outline-offset: 4px;
+  }
+
+  /* Ordre des couches : visuel, dégradé, texte, flèche (le zoom ne doit rien recouvrir) */
+  .tuile__visuel {
+    position: relative;
+    z-index: 0;
+    grid-area: 1 / 1 / -1 / -1;
+    overflow: hidden;
+  }
+
+  .tuile__visuel > :global(*),
+  .tuile__visuel :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Le zoom porte sur l'enfant direct (l'image ou l'aplat), une seule fois */
+  .tuile__visuel > :global(*) {
+    transition: transform 0.4s var(--sortie);
+  }
+
+  /* En attendant les visuels : un aplat gris chaud, tiré du bordeaux et du lin */
+  .tuile__vide {
+    background: color-mix(in srgb, var(--c-bordeaux) 16%, var(--c-lin));
+  }
+
+  .tuile__voile {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--c-bordeaux) 0%, transparent) 0%,
+      color-mix(in srgb, var(--c-bordeaux) calc(var(--voile-40) * 100%), transparent) min(40cqh, 100% - 30cqh),
+      color-mix(in srgb, var(--c-bordeaux) calc(var(--voile-70) * 100%), transparent) min(70cqh, 100%),
+      color-mix(in srgb, var(--c-bordeaux) calc(var(--voile-100) * 100%), transparent) 100cqh
+    );
+  }
+
+  .tuile__texte {
+    position: relative;
+    z-index: 1;
+    grid-area: 2 / 1;
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    padding: 1.5rem calc(1.5rem + 1.25rem + 1rem) 1.5rem 1.5rem; /* à droite : la place de la flèche */
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--c-bordeaux) calc(var(--voile-70) * 100%), transparent) calc(100% - 30cqh),
+      color-mix(in srgb, var(--c-bordeaux) calc(var(--voile-100) * 100%), transparent) 100%
+    );
+  }
+
+  .tuile__titre {
+    font-family: var(--font-titres);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--c-lin);
+  }
+
+  .tuile__cartouches {
+    gap: 0.5rem 1rem;
+  }
+
+  .tuile__fleche {
+    position: absolute;
+    z-index: 2;
+    right: 1.5rem;
+    bottom: 2rem; /* au milieu de la ligne des cartouches */
+    display: flex;
+    color: var(--c-blanc);
+    opacity: 0;
+    transition: opacity 0.4s var(--sortie);
+  }
+
+  .tuile__fleche :global(.fleche) {
+    width: 1.25rem;
+  }
+
+  .tuile__lien:hover,
+  .tuile__lien:focus-visible {
+    --voile-40: 0.4;
+    --voile-70: 0.7;
+    --voile-100: 1;
+  }
+
+  .tuile__lien:hover .tuile__visuel > :global(*),
+  .tuile__lien:focus-visible .tuile__visuel > :global(*) {
+    transform: scale(1.05);
+  }
+
+  .tuile__lien:hover .tuile__fleche,
+  .tuile__lien:focus-visible .tuile__fleche {
+    opacity: 1;
+  }
+
+  /* Écrans tactiles : pas de survol, la flèche reste affichée */
+  @media (hover: none) {
+    .tuile__fleche {
+      opacity: 1;
+    }
+  }
+
+  /* Mouvement réduit : ni zoom ni transition, la flèche et le dégradé changent d'un coup */
+  @media (prefers-reduced-motion: reduce) {
+    .tuile__lien,
+    .tuile__fleche,
+    .tuile__visuel > :global(*) {
+      transition: none;
+    }
+
+    .tuile__lien:hover .tuile__visuel > :global(*),
+    .tuile__lien:focus-visible .tuile__visuel > :global(*) {
+      transform: none;
+    }
+  }
+</style>
