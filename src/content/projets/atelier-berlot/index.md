@@ -10,7 +10,6 @@ disciplines:
   - Packaging
 ordre: 3
 accueil: true
-conclusion: "[À COMPLÉTER : la phrase qui ferme la page, « Ce projet m’a permis… »]"
 accroche: Biscuiterie artisanale bio et angevine
 extrait: >-
   Une biscuiterie bio qui passait autant de temps à emballer ses biscuits qu’à

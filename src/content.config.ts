@@ -53,7 +53,7 @@ const projets = defineCollection({
       accueil: z.boolean().default(false), // mis en avant sur l'accueil
       credits: z.array(z.string()).nullish(),
       mention: z.string().nullish(), // à signaler en tête de page (ex. projet de fin d'études)
-      conclusion: z.string(), // la phrase qui ferme la page
+      conclusion: z.string().nullish(), // la phrase de fin, affichée seulement sans témoignage du client
 
       // Carte du projet sur l'accueil (maquette) : ligne d'accroche, court texte
       accroche: z.string().nullish(),
