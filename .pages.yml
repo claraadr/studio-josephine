@@ -99,9 +99,8 @@ content:
         list: true
       - name: conclusion
         label: "Phrase de fin"
-        description: "La phrase qui ferme la page (« Ce projet m'a permis… »)."
+        description: "Facultatif. Affichée en fin de page seulement si le projet n’a pas d’avis du client (projet d’école, par exemple). Sinon, c’est l’avis qui ferme la page."
         type: text
-        required: true
 
       # Carte du projet sur l'accueil
       - name: accroche
@@ -122,7 +121,7 @@ content:
           extensions: [svg, png, jpg, jpeg, webp]
       - name: avis
         label: "Avis du client"
-        description: "Affiché sur l'accueil dès que la citation est remplie."
+        description: "Dès que la citation est remplie, l’avis s’affiche sur l’accueil, sur la page Réalisations et en fin d’étude de cas."
         type: object
         fields:
           - name: citation

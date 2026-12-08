@@ -9,7 +9,6 @@ role: "Plateforme de marque et identité, du logo à la charte, jusqu’à la si
 disciplines: ["Branding"]
 ordre: 2
 accueil: true
-conclusion: "[À COMPLÉTER : la phrase qui ferme la page, « Ce projet m’a permis… »]"
 
 # Carte sur l’accueil (ses cartouches sont les disciplines)
 accroche: "Camping · Avanton, près du Futuroscope"

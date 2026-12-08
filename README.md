@@ -139,9 +139,9 @@ Directement sur GitHub :
 | `savoirFaire` | Facultatif : d'autres savoir-faire en texte libre (Direction artistique, Gestion de projet…), dans la fiche de l'étude de cas |
 | `ordre`, `accueil` | L'ordre d'affichage, et `true` pour mettre le projet en avant sur l'accueil |
 | `credits`, `mention` | Les crédits (toujours visibles) et une mention éventuelle (ex. projet de fin d'études) |
-| `conclusion` | La phrase qui ferme la page (« Ce projet m'a permis… ») |
+| `conclusion` | Facultatif : la phrase de fin, affichée seulement si le projet n'a pas d'avis du client (projet d'école) |
 | `accroche`, `extrait` | La carte du projet sur l'accueil : ligne d'accroche et court texte (ses cartouches sont les disciplines) |
-| `logo`, `avis` | Le logo du client (SVG ou PNG dans `src/assets/projets/nom-du-projet/`) et son avis (`citation`, `nom`, `role`, `ordre`) pour la section « Ces entreprises m'ont fait confiance » ; l'avis s'affiche dès que la citation est remplie |
+| `logo`, `avis` | Le logo du client (SVG ou PNG dans `src/assets/projets/nom-du-projet/`) et son avis (`citation`, `nom`, `role`, `ordre`) pour la section « Ces entreprises m'ont fait confiance » ; dès que la citation est remplie, l'avis s'affiche aussi en fin d'étude de cas, à la place de la phrase de fin |
 
 Un texte encore inconnu s'écrit `[À COMPLÉTER : …]` : il apparaît en rose sur la page.
 
