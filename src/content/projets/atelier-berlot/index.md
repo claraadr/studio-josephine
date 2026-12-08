@@ -32,16 +32,20 @@ couverture:
 ---
 ## Contexte
 
-Atelier Berlot est une biscuiterie artisanale angevine spécialisée dans les biscuits bio, sucrés et salés. La biscuiterie passait autant de temps à emballer ses biscuits qu’à les préparer.
+Atelier Berlot est une biscuiterie artisanale angevine qui fabrique des biscuits bio, sucrés et salés. Pour gagner en productivité, la marque devait passer un cap sur ses packagings : des emballages plus rapides à conditionner, pour consacrer moins de temps à l'emballage et davantage à la fabrication.
 
 ## Objectif
 
-[À COMPLÉTER : ce que la biscuiterie attendait de ses nouvelles boîtes]
+Créer les packagings des six saveurs de la gamme salée, en restant fidèle à l'identité de la marque. Les boîtes devaient aussi se démarquer dans les rayons des épiceries bio et locales. L'identité d'Atelier Berlot étant très douce et minimaliste : il fallait leur donner du caractère, sans trahir l'esprit de la marque.
 
 ## Processus
 
-[À COMPLÉTER : la démarche, des premières pistes aux boîtes imprimées]
+Tout a commencé par l'écoute des besoins d'Emmanuelle, la fondatrice. Je lui ai ensuite présenté deux pistes graphiques, que nous avons affinées ensemble.
+
+En parallèle, j'ai construit la direction artistique autour des saveurs : à chacune sa couleur, qui l'évoque, naturelle mais assez franche pour attirer l'œil en rayon. J'ai dessiné une illustration par saveur, d'un trait volontairement irrégulier, comme tracé à la main, en écho au savoir-faire artisanal de la biscuiterie.
+
+Enfin, j'ai décliné l'ensemble sur les six boîtes et retravaillé les textes en binôme avec Emmanuelle. L'objectif : comprendre le produit au premier coup d'œil, et faire ressortir les valeurs de la biscuiterie.
 
 ## Résultat
 
-[À COMPLÉTER : ce qui a été livré]
+Six saveurs, six couleurs et des dessins tracés à la main. Ensemble, les boîtes forment une gamme qu'on repère de loin dans les rayons, avec juste ce qu'il faut de caractère pour donner envie d'y goûter. De près, on sait tout de suite ce qu'on tient entre les mains, et l'on devine l'artisan derrière chaque trait. L'identité d'Atelier Berlot garde sa douceur ; elle a simplement gagné en gourmandise. Et à l'atelier, les boîtes se préparent plus vite : il reste plus de temps pour les biscuits.
