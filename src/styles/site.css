@@ -35,6 +35,12 @@
   }
 }
 
+/* ---------- Titre de section (maquettes : 36 à 38 px sur grand écran) ---------- */
+
+.titre-section {
+  font-size: clamp(1.75rem, 1.1rem + 1.8vw, 2.375rem);
+}
+
 /* ---------- Sections : numéro et titre en marge, contenu décalé ---------- */
 
 .section {

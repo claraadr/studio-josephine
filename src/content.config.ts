@@ -6,6 +6,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { DISCIPLINES } from './lib/disciplines';
 
 const projets = defineCollection({
   loader: glob({
@@ -44,8 +45,9 @@ const projets = defineCollection({
       secteur: z.string(),
       annee: z.preprocess(vide, z.number().int().nullish()), // affichée seulement si elle est connue
       role: z.string(), // rôle de Clara
-      familles: z.array(z.enum(['branding', 'webdesign', 'print'])).min(1),
-      disciplines: z.array(z.string()).default([]),
+      // Seule source des cartouches et des filtres : la famille (branding, webdesign, print) s'en déduit
+      disciplines: z.array(z.enum(DISCIPLINES)).min(1, 'Choisissez au moins une discipline.'),
+      savoirFaire: z.array(z.string()).nullish(), // ex. Direction artistique, Gestion de projet ; fiche de l'étude de cas
       couverture: visuel.nullish(),
       ordre: z.number(),
       accueil: z.boolean().default(false), // mis en avant sur l'accueil
@@ -53,10 +55,9 @@ const projets = defineCollection({
       mention: z.string().nullish(), // à signaler en tête de page (ex. projet de fin d'études)
       conclusion: z.string(), // la phrase qui ferme la page
 
-      // Carte du projet sur l'accueil (maquette) : ligne d'accroche, court texte, étiquettes colorées
+      // Carte du projet sur l'accueil (maquette) : ligne d'accroche, court texte
       accroche: z.string().nullish(),
       extrait: z.string().nullish(),
-      etiquettes: z.array(z.string()).nullish(), // ex. Branding, Webdesign, Packaging, UX/UI, Print
 
       // Avis du client, affiché dans « Ces entreprises m'ont fait confiance »
       logo: img(), // logo du client (SVG ou PNG), dans src/assets/projets/

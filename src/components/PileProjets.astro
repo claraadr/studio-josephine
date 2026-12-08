@@ -9,7 +9,7 @@ import Visuel from './Visuel.astro';
 import Cartouche from './Cartouche.astro';
 import { url } from '../lib/url';
 import { typo } from '../lib/typographie.mjs';
-import { familleEtiquette, nomFamille, type Projet } from '../lib/projets';
+import { familleDiscipline, type Projet } from '../lib/projets';
 
 interface Props {
   projets: Projet[];
@@ -24,7 +24,6 @@ const inclinaisons = [-1.1, 1, -0.45, 1.8];
   {
     projets.map((projet, i) => {
       const d = projet.data;
-      const etiquettes = d.etiquettes?.filter((e) => e.trim()).length ? d.etiquettes.filter((e) => e.trim()) : d.familles.map(nomFamille);
       return (
         <article
           class="pile__carte fond-clair"
@@ -33,9 +32,9 @@ const inclinaisons = [-1.1, 1, -0.45, 1.8];
         >
           <div class="pile__texte">
             <ul class="cartouches pile__etiquettes" aria-label="Disciplines">
-              {etiquettes.map((e) => (
+              {d.disciplines.map((discipline) => (
                 <li>
-                  <Cartouche famille={familleEtiquette(e)}>{e}</Cartouche>
+                  <Cartouche famille={familleDiscipline(discipline)}>{discipline}</Cartouche>
                 </li>
               ))}
             </ul>

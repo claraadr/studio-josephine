@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Fleche from '../../components/Fleche.astro';
-import { projetsTries, type Famille } from '../../lib/projets';
+import { projetsTries, famillesDe, type Famille } from '../../lib/projets';
 import { url } from '../../lib/url';
 import { typo } from '../../lib/typographie.mjs';
 import accueil from '../../data/accueil.json';
@@ -17,7 +17,7 @@ function prixDe(famille: string) {
 }
 
 const projets = await projetsTries();
-const projetsDe = (famille: Famille) => projets.filter((p) => p.data.familles.includes(famille));
+const projetsDe = (famille: Famille) => projets.filter((p) => famillesDe(p).includes(famille));
 
 interface Pole {
   id: Famille;

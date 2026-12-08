@@ -14,7 +14,7 @@ Ce qui manque encore est listé dans [`A-COMPLETER.md`](A-COMPLETER.md) et signa
 | Page | Adresse | Fichier |
 | --- | --- | --- |
 | Accueil (maquette de Clara) | `/` | `src/pages/index.astro` |
-| Réalisations, filtrables par famille | `/projets/` | `src/pages/projets/index.astro` |
+| Réalisations (maquette de Clara), filtrables par famille | `/projets/` | `src/pages/projets/index.astro` |
 | Étude de cas (une par projet) | `/projets/nom-du-projet/` | `src/content/projets/nom-du-projet/index.md` |
 | Services | `/services/` | `src/pages/services/index.astro` |
 | À propos | `/a-propos/` | `src/pages/a-propos/index.astro` |
@@ -38,6 +38,18 @@ L'accueil reprend la maquette de Clara (Figma), avec ses textes passés au vouvo
   (`src/components/CarrouselAvis.astro`) ;
 - la bande corail d'appel au contact.
 
+## Les réalisations
+
+La page `/projets/` reprend la maquette de Clara :
+
+- un en-tête centré (textes dans Pages CMS, « Page Réalisations ») ;
+- quatre filtres, Tous, Branding, Webdesign et Print, qui filtrent sans recharger la page. La famille d'un projet
+  se déduit de ses disciplines ; l'adresse suit le filtre (`/projets/?famille=print`) ;
+- une grille « bento » : une tuile par projet, dans l'ordre du CMS, par lignes de deux (1/3 + 2/3, 1/2 + 1/2,
+  2/3 + 1/3, puis on recommence), recalculée après chaque filtrage ; une tuile seule prend toute la largeur
+  (`src/lib/bento.ts`, `src/components/TuileProjet.astro`). Le visuel de la tuile est la couverture du projet ;
+- les avis des clients et la bande d'appel au contact de l'accueil, avec leurs propres titres.
+
 ## Modifier le site avec Pages CMS
 
 [Pages CMS](https://pagescms.org) est une interface gratuite pour modifier le site sans toucher au code :
@@ -60,6 +72,7 @@ avec son adresse email ; il n'a pas besoin de compte GitHub.
 | --- | --- | --- |
 | **Projets** | Les fiches projets : textes, cartes de l'accueil, avis des clients, logos et images | `src/content/projets/*/index.md` |
 | **Page d'accueil** | Tous les textes de l'accueil, les trois offres et leurs prix (repris sur la page Services) | `src/data/accueil.json` |
+| **Page Réalisations** | Le surtitre, le titre et l'introduction, les titres des avis et de la bande de contact | `src/data/realisations.json` |
 | **Coordonnées et mentions légales** | Email, LinkedIn, ville, statut, SIRET, adresse, durée de conservation, service de formulaires | `src/data/studio.json` |
 | **Images des projets** | La médiathèque : déposer les images et les logos (un dossier par projet, conseillé) | `src/assets/projets/` |
 
@@ -122,12 +135,12 @@ Directement sur GitHub :
 | `titre`, `sousTitre` | Le nom du projet et sa ligne d'accroche |
 | `resume` | Une ligne, reprise dans la description de la page |
 | `client`, `secteur`, `role`, `annee` | La fiche ; `annee` reste vide si elle n'est pas connue |
-| `familles` | Pour le filtre et les cartouches colorés : `branding`, `webdesign`, `print` |
-| `disciplines` | Les autres étiquettes, affichées en cartouches neutres |
+| `disciplines` | Les cartouches du projet, à choisir parmi Branding, Webdesign, UX/UI, Print, Packaging (accueil, réalisations, étude de cas). Ils décident aussi des filtres : Branding → Branding ; Webdesign → Webdesign et UX/UI ; Print → Print et Packaging |
+| `savoirFaire` | Facultatif : d'autres savoir-faire en texte libre (Direction artistique, Gestion de projet…), dans la fiche de l'étude de cas |
 | `ordre`, `accueil` | L'ordre d'affichage, et `true` pour mettre le projet en avant sur l'accueil |
 | `credits`, `mention` | Les crédits (toujours visibles) et une mention éventuelle (ex. projet de fin d'études) |
 | `conclusion` | La phrase qui ferme la page (« Ce projet m'a permis… ») |
-| `accroche`, `extrait`, `etiquettes` | La carte du projet sur l'accueil : ligne d'accroche, court texte, étiquettes (Branding, Webdesign, UX/UI, Print, Packaging…) colorées selon leur famille |
+| `accroche`, `extrait` | La carte du projet sur l'accueil : ligne d'accroche et court texte (ses cartouches sont les disciplines) |
 | `logo`, `avis` | Le logo du client (SVG ou PNG dans `src/assets/projets/nom-du-projet/`) et son avis (`citation`, `nom`, `role`, `ordre`) pour la section « Ces entreprises m'ont fait confiance » ; l'avis s'affiche dès que la citation est remplie |
 
 Un texte encore inconnu s'écrit `[À COMPLÉTER : …]` : il apparaît en rose sur la page.
@@ -212,6 +225,7 @@ permet d'indiquer un Chromium déjà installé.
 ```
 .pages.yml                 configuration de Pages CMS
 src/data/accueil.json      textes et prix de l'accueil (prix repris sur la page Services)
+src/data/realisations.json textes de la page Réalisations
 src/data/studio.json       coordonnées du studio et mentions légales
 src/config.ts              lit studio.json ; formulaire, indexation
 src/content/projets/       un dossier par projet : son index.md

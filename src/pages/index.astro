@@ -7,6 +7,7 @@ import Base from '../layouts/Base.astro';
 import Bandeau from '../components/Bandeau.astro';
 import PileProjets from '../components/PileProjets.astro';
 import CarrouselAvis from '../components/CarrouselAvis.astro';
+import BandeContact from '../components/BandeContact.astro';
 import { projetsTries } from '../lib/projets';
 import { url } from '../lib/url';
 import { typo } from '../lib/typographie.mjs';
@@ -79,7 +80,7 @@ const donnees = {
   <!-- Ce que je peux faire pour vous -->
   <section class="offres" aria-labelledby="offres-titre">
     <div class="offres__tete">
-      <h2 id="offres-titre">{typo(accueil.offres.titre)}</h2>
+      <h2 id="offres-titre" class="titre-section">{typo(accueil.offres.titre)}</h2>
       <p>
         {typo(accueil.offres.introduction)}
       </p>
@@ -111,7 +112,7 @@ const donnees = {
 
   <!-- Quelques projets : cartes empilées au défilement -->
   <section class="projets fond-fonce" aria-labelledby="projets-titre">
-    <h2 id="projets-titre">{typo(accueil.projets.titre)}</h2>
+    <h2 id="projets-titre" class="titre-section">{typo(accueil.projets.titre)}</h2>
     <PileProjets projets={projets} />
     <p class="projets__tous">
       <a class="bouton bouton--anis" href={url('/projets/')}>{typo(accueil.projets.bouton)}</a>
@@ -122,13 +123,7 @@ const donnees = {
   <CarrouselAvis titre={accueil.avis.titre} />
 
   <!-- Appel au contact -->
-  <section class="bande-contact" aria-labelledby="bande-contact-titre">
-    <h2 id="bande-contact-titre">{typo(accueil.contact.titre)}</h2>
-    <p>
-      {typo(accueil.contact.texte)}
-    </p>
-    <a class="bouton bouton--anis" href={url('/contact/')}>{typo(accueil.contact.bouton)}</a>
-  </section>
+  <BandeContact />
 </Base>
 
 <style>
@@ -240,11 +235,6 @@ const donnees = {
     text-align: center;
   }
 
-  .offres__tete h2,
-  .projets h2 {
-    font-size: clamp(1.75rem, 1.1rem + 1.8vw, 2.375rem);
-  }
-
   .offres__tete p {
     max-inline-size: 37rem;
     line-height: 1.4;
@@ -347,31 +337,5 @@ const donnees = {
     display: flex;
     justify-content: center;
     margin-top: clamp(2.5rem, 2rem + 2vw, 3.1rem);
-  }
-
-  /* ---------- Un projet en tête ? ---------- */
-  .bande-contact {
-    display: grid;
-    justify-items: center;
-    gap: 1.25rem;
-    padding: clamp(4rem, 3rem + 3vw, 6.3rem) var(--marge) clamp(4rem, 3rem + 4vw, 7.6rem);
-    background: var(--c-corail);
-    text-align: center;
-  }
-
-  .bande-contact h2 {
-    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.125rem);
-  }
-
-  .bande-contact p {
-    max-inline-size: 47rem;
-    font-size: 1.25rem;
-    font-weight: 600;
-    line-height: 1.35;
-  }
-
-  .bande-contact .bouton {
-    min-width: 13.8rem;
-    margin-top: 1.25rem;
   }
 </style>

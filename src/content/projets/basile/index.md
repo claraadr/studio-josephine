@@ -6,8 +6,8 @@ client: "Startup fictive, projet de fin d’études"
 secteur: "Anti-gaspillage alimentaire"
 annee:
 role: "Cheffe de projet en binôme et designer UX/UI"
-familles: [branding, webdesign]
-disciplines: ["Direction artistique", "UX/UI Design", "Gestion de projet"]
+disciplines: ["Branding", "UX/UI"]
+savoirFaire: ["Direction artistique", "Gestion de projet"]
 ordre: 5
 accueil: false
 mention: "Projet de fin d’études · startup fictive · équipe de cinq"
