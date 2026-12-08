@@ -208,6 +208,13 @@ const d = projet.data;
     opacity: 1;
   }
 
+  /* Écrans tactiles : pas de survol, la flèche reste affichée */
+  @media (hover: none) {
+    .tuile__fleche {
+      opacity: 1;
+    }
+  }
+
   /* Mouvement réduit : ni zoom ni transition, la flèche et le dégradé changent d'un coup */
   @media (prefers-reduced-motion: reduce) {
     .tuile__lien,
