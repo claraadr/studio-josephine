@@ -34,6 +34,14 @@ images:
       images:
         - image: ../../../assets/projets/atelier-berlot/atelier_berlot-pack-biscuits_salés_carvi.webp
           alt: palette de couleurs des saveurs salées
+  resultat:
+    - format: pleine
+      images:
+        - image: ../../../assets/projets/atelier-berlot/atelier-berlot-boites-biscuits-sales-graphisme.webp
+          alt: 6 packagings biscuits salés d'Ateleir Berlot
+    - format: pleine
+      images:
+        - image: ../../../assets/projets/atelier-berlot/atelier-berlot-packaging-boites-biscuits-sales.webp
 ---
 ## Contexte
 
