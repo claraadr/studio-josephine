@@ -29,6 +29,12 @@ avis:
 couverture:
   image: ../../../assets/projets/atelier-berlot/atelier-berlot-packaging-boites-biscuits-sales.webp
   alt: Boîtes de biscuits salés Atelier Berlot
+images:
+  processus:
+    - format: pleine
+      images:
+        - image: ../../../assets/projets/atelier-berlot/atelier_berlot-pack-biscuits_salés_carvi.webp
+          alt: palette de couleurs des saveurs salées
 ---
 ## Contexte
 
