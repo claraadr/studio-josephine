@@ -61,10 +61,12 @@ couverture:
   image: ../../../assets/projets/ehop/ehop-packaging-brosse-a-dents-rechargeable.webp
   alt: packaging brosse à dents rechargeable ehop
 galerie:
-  - image: ../../../assets/projets/ehop/ehop-identite-visuelle.webp
-    alt: logos et couleurs de la marque ehop
+  - image: ../../../assets/projets/ehop/ehop-packaging-brosse-a-dents-rechargeable.webp
+    alt: ehop packaging de brosse à dents rechargeable
   - image: ../../../assets/projets/ehop/ehop-maquette-site-web.webp
     alt: maquettes web du site ehop
+  - image: ../../../assets/projets/ehop/ehop-identite-visuelle.webp
+    alt: logos et couleurs de la marque ehop
   - image: ../../../assets/projets/ehop/ehop-photos-gants-demaquillants-colores.webp
     alt: photo gants démaquillants colorés ehop
   - image: ../../../assets/projets/ehop/ehop-photo-brosse-a-dents-rechargeable.webp
@@ -73,6 +75,4 @@ galerie:
     alt: ehop packaging dentifrice solide bio
   - image: ../../../assets/projets/ehop/ehop-packaging-tete-rechargeable.webp
     alt: ehop packaging tête de brosse à dents packaging
-  - image: ../../../assets/projets/ehop/ehop-packaging-brosse-a-dents-rechargeable.webp
-    alt: ehop packaging de brosse à dents rechargeable
 ---
