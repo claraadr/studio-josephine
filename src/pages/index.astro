@@ -222,6 +222,7 @@ const donnees = {
   .hero__aplat {
     position: absolute;
     overflow: hidden;
+    border-radius: 1rem; /* comme les tuiles des réalisations */
     background: color-mix(in srgb, var(--c-bordeaux) 7%, var(--c-lin));
   }
 
@@ -250,8 +251,11 @@ const donnees = {
       height: 12.5vw;
     }
 
+    /* Les visuels qui touchent un bord gardent ce côté droit : ils semblent continuer au-delà */
     .hero__aplat--2 {
       left: 0;
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
       top: 9.06vw;
       width: 7.4vw;
       height: 12.5vw;
@@ -260,6 +264,8 @@ const donnees = {
     .hero__aplat--3 {
       left: 3.9vw;
       bottom: 0;
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
       width: 17.66vw;
       height: 20.7vw;
     }
@@ -273,6 +279,8 @@ const donnees = {
 
     .hero__aplat--5 {
       right: 0;
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
       top: 3.44vw;
       width: 15.48vw;
       height: 22.2vw;
