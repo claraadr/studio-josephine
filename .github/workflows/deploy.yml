@@ -39,6 +39,10 @@ jobs:
         id: pages
         uses: actions/configure-pages@v6
 
+      # Les GIF animés des galeries deviennent de courtes vidéos MP4 à la construction (src/lib/galerie.ts)
+      - name: Installer ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+
       - name: Construire le site
         run: npm run build
         env:

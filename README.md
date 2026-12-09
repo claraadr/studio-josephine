@@ -114,16 +114,15 @@ Le titre donne le nom du dossier, donc l'adresse de la page.
 
 Directement sur GitHub :
 
-1. **Préparer** la couverture et 6 à 12 images (JPG ou PNG en sRGB, 2400 px de large au minimum),
+1. **Préparer** la couverture et les images de la galerie (JPG, PNG, WebP ou GIF, 2 400 px de large au minimum),
    et les textes du projet en quatre parties : Contexte, Objectif, Processus, Résultat.
 2. **Créer le fichier** : sur GitHub, ouvrir `src/content/projets/`, puis **Add file → Create new file**
    et le nommer `nom-du-projet/index.md` (minuscules et tirets ; ce nom devient l'adresse
    `/projets/nom-du-projet/`).
 3. **Remplir** : copier le contenu d'un projet existant (par exemple `atelier-berlot/index.md`), puis remplacer
-   la fiche en haut et les textes. Garder les quatre titres `## Contexte`, `## Objectif`, `## Processus`,
-   `## Résultat`, dans cet ordre.
+   la fiche, les quatre textes (`contexte`, `objectif`, `processus`, `resultat`) et la galerie.
 4. **Ajouter les images** : dans `src/assets/projets/nom-du-projet/`, **Add file → Upload files**, déposer les images,
-   puis les déclarer en haut de `index.md` (voir « Déclarer les images »), chacune avec son texte alternatif.
+   puis les déclarer dans la fiche (voir « Déclarer les images »), chacune avec son texte alternatif.
 5. **Publier** : **Commit changes** sur une nouvelle branche, ouvrir la pull request, vérifier, puis **Merge**.
    Le site se met à jour en quelques minutes. S'il manque un champ ou un texte alternatif, l'onglet **Actions**
    affiche le problème en français et le site en ligne ne change pas.
@@ -134,14 +133,17 @@ Directement sur GitHub :
 | --- | --- |
 | `titre`, `sousTitre` | Le nom du projet et sa ligne d'accroche |
 | `resume` | Une ligne, reprise dans la description de la page |
-| `client`, `secteur`, `role`, `annee` | La fiche ; `annee` reste vide si elle n'est pas connue |
+| `secteur`, `annee` | La fiche de l'étude de cas, sous « Services » ; `annee` reste vide si elle n'est pas connue |
+| `client`, `role` | Le client (plus affiché) et votre rôle, qui n'est plus affiché mais complète la description pour les moteurs de recherche |
 | `disciplines` | Les cartouches du projet, à choisir parmi Branding, Webdesign, UX/UI, Print, Packaging (accueil, réalisations, étude de cas). Ils décident aussi des filtres : Branding → Branding ; Webdesign → Webdesign et UX/UI ; Print → Print et Packaging |
-| `savoirFaire` | Facultatif : d'autres savoir-faire en texte libre (Direction artistique, Gestion de projet…), dans la fiche de l'étude de cas |
+| `savoirFaire` | Facultatif : d'autres savoir-faire en texte libre (Direction artistique, Illustration…). « Services » affiche les disciplines puis les savoir-faire, en minuscules sauf le premier mot et les sigles : « Packaging, direction artistique, illustration » |
 | `ordre`, `accueil` | L'ordre d'affichage, et `true` pour mettre le projet en avant sur l'accueil |
-| `credits`, `mention` | Les crédits (toujours visibles) et une mention éventuelle (ex. projet de fin d'études) |
+| `credits`, `mention` | Les crédits, en petit à la fin de la fiche, et une mention éventuelle sous le titre (ex. projet de fin d'études) |
+| `contexte`, `objectif`, `processus`, `resultat` | Les quatre textes de l'étude de cas (Markdown) : Contexte et Objectif en haut à droite, Processus et Résultat sous la galerie |
+| `galerie` | Les images de l'étude de cas, dans l'ordre d'affichage (voir « Déclarer les images ») |
 | `conclusion` | Facultatif : la phrase de fin, affichée seulement si le projet n'a pas d'avis du client (projet d'école) |
 | `accroche`, `extrait` | La carte du projet sur l'accueil : ligne d'accroche et court texte (ses cartouches sont les disciplines) |
-| `logo`, `avis` | Le logo du client (SVG ou PNG dans `src/assets/projets/nom-du-projet/`) et son avis (`citation`, `nom`, `role`, `ordre`) pour la section « Ces entreprises m'ont fait confiance » ; dès que la citation est remplie, l'avis s'affiche aussi en fin d'étude de cas, à la place de la phrase de fin |
+| `logo`, `avis` | Le logo du client (SVG ou PNG dans `src/assets/projets/nom-du-projet/`) et son avis (`citation`, `nom`, `role`, `ordre`) pour la section « Ces entreprises m'ont fait confiance » ; dès que la citation est remplie, l'avis s'affiche aussi dans la galerie de l'étude de cas, à la place de la phrase de fin |
 
 Un texte encore inconnu s'écrit `[À COMPLÉTER : …]` : il apparaît en rose sur la page.
 
@@ -157,34 +159,24 @@ fonctionne aussi, avec `./nom.jpg`, mais Pages CMS ne la voit pas.
 couverture:
   image: "../../../assets/projets/nom-du-projet/couverture.jpg"
   alt: "Ce que montre l'image, en une phrase"
-images:
-  ouverture: # facultatif : sinon, la couverture sert de visuel d'ouverture
-    image: "../../../assets/projets/nom-du-projet/ouverture.jpg"
+galerie:
+  - image: "../../../assets/projets/nom-du-projet/recherches.jpg"
     alt: "…"
-  processus:
-    - format: pleine # pleine, paire, triptyque ou detail
-      images:
-        - image: "../../../assets/projets/nom-du-projet/recherches.jpg"
-          alt: "…"
-          legende: "Recherches" # facultatif
-    - format: paire
-      images:
-        - image: "../../../assets/projets/nom-du-projet/wireframe-1.jpg"
-          alt: "…"
-        - image: "../../../assets/projets/nom-du-projet/wireframe-2.jpg"
-          alt: "…"
-  resultat:
-    - format: pleine
-      images:
-        - image: "../../../assets/projets/nom-du-projet/resultat.jpg"
-          alt: "…"
+  - image: "../../../assets/projets/nom-du-projet/maquette.png"
+    alt: "…"
+  - image: "../../../assets/projets/nom-du-projet/animation.gif"
+    alt: "…"
 ```
 
 - Le texte alternatif (`alt`) décrit ce que montre l'image ; il est obligatoire.
-- La couverture est recadrée au centre selon son emplacement (3:2, 4:5, 16:9 ou 5:4) : gardez le sujet au centre.
-- Dans une paire (4:5) ou un triptyque (3:4), les images sont recadrées au même format ; en pleine largeur
-  et en détail, elles gardent leurs proportions.
-- Sans bloc `images`, la page affiche des aplats légendés aux bons formats.
+- La couverture sert aux tuiles de l'accueil et de la page Réalisations, et à l'image de partage sur les réseaux
+  (recadrée en 1 200 × 630) : gardez le sujet au centre. Elle n'apparaît pas dans l'étude de cas.
+- La galerie va par lignes de deux images, dans l'ordre de la liste : dans une ligne, les deux images ont la même
+  hauteur et se partagent la largeur selon leurs proportions, sans recadrage. Une image seule en dernière ligne
+  est centrée (720 px de haut au plus) ; sur mobile, une image par ligne. L'avis du client se glisse après
+  la première ligne (à partir de 3 images), sinon après la galerie.
+- Un GIF animé devient une courte vidéo muette en boucle (ffmpeg, à la construction), avec un bouton pause,
+  et reste en pause si le visiteur préfère moins d'animations.
 - Les images sont optimisées à la construction : AVIF et WebP, plusieurs largeurs, chargement différé.
 
 ## Mise en ligne (GitHub Pages)

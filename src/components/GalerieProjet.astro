@@ -1,0 +1,169 @@
+---
+/**
+ * Galerie d'une étude de cas (maquette « page projet solo ») : une colonne centrée de 872 px, dans l'ordre du CMS.
+ * - Une image horizontale (rapport largeur / hauteur au-delà de 1,2) prend toute la largeur.
+ * - Les images verticales ou carrées qui se suivent forment des lignes de 3 au plus (4 → 2 + 2, 5 → 3 + 2…) :
+ *   même hauteur dans une ligne, largeurs au prorata de leurs proportions. Seule, une image fait la moitié
+ *   de la colonne, centrée. Sur mobile, ces images vont par 2 au plus.
+ * Aucun recadrage : les proportions sont lues dans les fichiers à la construction.
+ * Un GIF devient une courte vidéo muette en boucle, en pause si l'on préfère moins d'animations.
+ */
+import { Picture, getImage } from 'astro:assets';
+import { blocs, repartir, estGif, proportions, nomVideo, type ElementGalerie } from '../lib/galerie';
+import type { Projet } from '../lib/projets';
+import { url } from '../lib/url';
+import MediaGalerie from './MediaGalerie.astro';
+
+interface Props {
+  projet: Projet;
+}
+
+const { projet } = Astro.props;
+const elements: ElementGalerie[] = projet.data.galerie ?? [];
+
+const COLONNE = 872; // px, largeur de la galerie sur grand écran
+const ECART = 24; // px, entre les images
+
+// Part de la largeur occupée par chaque image d'une ligne (0 à 1), écarts déduits
+const parts = (ligne: ElementGalerie[], largeur: number) => {
+  if (ligne.length === 1) return [0.5];
+  const total = ligne.reduce((s, e) => s + proportions(e.image), 0);
+  return ligne.map((e) => ((largeur - ECART * (ligne.length - 1)) * proportions(e.image)) / total / largeur);
+};
+
+// Découpe un groupe en lignes de « max » images au plus
+const enLignes = (groupe: ElementGalerie[], max: number) => {
+  let i = 0;
+  return repartir(groupe.length, max).map((n) => groupe.slice(i, (i += n)));
+};
+
+// Chaque élément, prêt à afficher : proportions, tailles annoncées au navigateur, vidéo éventuelle
+const preparer = async (el: ElementGalerie, partBureau: number, partMobile: number) => {
+  const index = elements.indexOf(el);
+  const sizes = `(min-width: 60em) ${Math.round(COLONNE * partBureau)}px, (min-width: 40em) ${Math.round(partBureau * 90)}vw, ${Math.round(partMobile * 92)}vw`;
+  const largeurs = [480, 720, 960, 1280, 1600, 2000, 2400].filter((l) => l < el.image.width);
+  largeurs.push(Math.min(el.image.width, 2400));
+  const base = { ...el, r: proportions(el.image), sizes, largeurs };
+  if (!estGif(el.image)) return base;
+  const affiche = await getImage({ src: el.image, format: 'webp', width: Math.min(el.image.width, 1600) });
+  return { ...base, video: url(`/videos/${nomVideo(projet, index)}.mp4`), affiche: affiche.src };
+};
+
+type Pret = Awaited<ReturnType<typeof preparer>> & {
+  sautBureau?: boolean; // commence une ligne sur grand écran
+  sautMobile?: boolean; // commence une ligne sur mobile
+  seulBureau?: boolean; // seul sur sa ligne sur grand écran : moitié de la colonne, centré
+  seulMobile?: boolean;
+};
+
+const rendu = await Promise.all(
+  blocs(elements).map(async (bloc) => {
+    if (bloc.type === 'horizontale') return { horizontale: await preparer(bloc.element, 1, 1) };
+    const groupe = bloc.elements;
+    const lignesBureau = enLignes(groupe, 3);
+    const lignesMobile = enLignes(groupe, 2);
+    const ligneDe = (lignes: ElementGalerie[][], el: ElementGalerie) => lignes.find((l) => l.includes(el))!;
+    const items: Pret[] = await Promise.all(
+      groupe.map(async (el) => {
+        const lb = ligneDe(lignesBureau, el);
+        const lm = ligneDe(lignesMobile, el);
+        const pret: Pret = await preparer(el, parts(lb, COLONNE)[lb.indexOf(el)], parts(lm, 360)[lm.indexOf(el)]);
+        pret.sautBureau = lb[0] === el && el !== groupe[0];
+        pret.sautMobile = lm[0] === el && el !== groupe[0];
+        pret.seulBureau = lb.length === 1;
+        pret.seulMobile = lm.length === 1;
+        return pret;
+      }),
+    );
+    return { groupe: items };
+  }),
+);
+---
+
+{
+  rendu.length > 0 && (
+    <div class="galerie">
+      {rendu.map((bloc) =>
+        bloc.horizontale ? (
+          <div class="galerie__element" style={`--r: ${bloc.horizontale.r.toFixed(5)}`}>
+            <MediaGalerie element={bloc.horizontale} />
+          </div>
+        ) : (
+          <div class="galerie__groupe">
+            {bloc.groupe!.map((el) => (
+              <Fragment>
+                {el.sautBureau && <span class="galerie__saut galerie__saut--bureau" aria-hidden="true" />}
+                {el.sautMobile && <span class="galerie__saut galerie__saut--mobile" aria-hidden="true" />}
+                <div
+                  class:list={['galerie__element', { 'galerie__element--seul-bureau': el.seulBureau, 'galerie__element--seul-mobile': el.seulMobile }]}
+                  style={`--r: ${el.r.toFixed(5)}`}
+                >
+                  <MediaGalerie element={el} />
+                </div>
+              </Fragment>
+            ))}
+          </div>
+        ),
+      )}
+    </div>
+  )
+}
+
+<style>
+  .galerie {
+    display: grid;
+    gap: 1.5rem; /* 24 px, le même écart partout */
+    max-inline-size: 54.5rem; /* 872 px */
+    margin-inline: auto;
+  }
+
+  /* Images verticales et carrées : lignes à hauteur égale, largeurs au prorata des proportions.
+     Les retours à la ligne sont explicites (un « saut » par ligne), différents sur mobile et grand écran. */
+  .galerie__groupe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 1.5rem;
+  }
+
+  .galerie__groupe .galerie__element {
+    flex: var(--r) 1 0;
+    min-width: 0;
+  }
+
+  .galerie__saut {
+    flex: 0 0 100%;
+    height: 1.5rem; /* l'écart entre deux lignes */
+  }
+
+  .galerie__element {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--r);
+    border-radius: 1rem; /* comme les tuiles des réalisations */
+    background: color-mix(in srgb, var(--c-bordeaux) 16%, var(--c-lin)); /* comme une tuile sans image */
+  }
+
+  /* Mobile : verticales et carrées par 2 au plus ; seule, une image fait la moitié de la largeur */
+  @media (max-width: 39.99em) {
+    .galerie__saut--bureau {
+      display: none;
+    }
+
+    .galerie__groupe .galerie__element--seul-mobile {
+      flex: 0 0 calc(50% - 0.75rem);
+      margin-inline: auto;
+    }
+  }
+
+  @media (min-width: 40em) {
+    .galerie__saut--mobile {
+      display: none;
+    }
+
+    .galerie__groupe .galerie__element--seul-bureau {
+      flex: 0 0 50%;
+      margin-inline: auto;
+    }
+  }
+</style>

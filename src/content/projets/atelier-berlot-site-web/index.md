@@ -20,20 +20,14 @@ conclusion: "Ce projet m’a permis d’intervenir sur l’ensemble de la concep
 # couverture:
 #   image: "../../../assets/projets/atelier-berlot/couverture-site-web.jpg"
 #   alt: "Ce que montre l’image, en une phrase"
+
+# Étude de cas : les quatre parties du texte (Markdown)
+contexte: |-
+  Atelier Berlot est une biscuiterie artisanale angevine spécialisée dans les biscuits bio, sucrés et salés.
+objectif: |-
+  Déjà présente sur les réseaux sociaux, la marque souhaitait renforcer sa visibilité grâce à un site vitrine fidèle à son univers et à ses valeurs.
+processus: |-
+  J’ai accompagné Emmanuelle, la fondatrice, de la définition du besoin jusqu’à la conception des maquettes graphiques. Après une phase de cadrage et une analyse de la concurrence, j’ai imaginé une architecture claire permettant de découvrir la marque, ses produits et les points de vente, tout en facilitant la prise de contact, tout en respectant le budget annoncé.
+resultat: |-
+  Pensé comme un prolongement de l’identité de la marque, le site valorise les différentes gammes de produits et met en avant le savoir-faire artisanal d’Atelier Berlot. Une carte interactive aide les visiteurs à localiser les revendeurs, tandis qu’un espace de contact simplifie les demandes spécifiques et les prises de contact professionnelles. L’ensemble s’appuie sur la charte graphique existante et sur les photographies réalisées par la cliente afin de préserver l’authenticité et la proximité de la marque.
 ---
-
-## Contexte
-
-Atelier Berlot est une biscuiterie artisanale angevine spécialisée dans les biscuits bio, sucrés et salés.
-
-## Objectif
-
-Déjà présente sur les réseaux sociaux, la marque souhaitait renforcer sa visibilité grâce à un site vitrine fidèle à son univers et à ses valeurs.
-
-## Processus
-
-J’ai accompagné Emmanuelle, la fondatrice, de la définition du besoin jusqu’à la conception des maquettes graphiques. Après une phase de cadrage et une analyse de la concurrence, j’ai imaginé une architecture claire permettant de découvrir la marque, ses produits et les points de vente, tout en facilitant la prise de contact, tout en respectant le budget annoncé.
-
-## Résultat
-
-Pensé comme un prolongement de l’identité de la marque, le site valorise les différentes gammes de produits et met en avant le savoir-faire artisanal d’Atelier Berlot. Une carte interactive aide les visiteurs à localiser les revendeurs, tandis qu’un espace de contact simplifie les demandes spécifiques et les prises de contact professionnelles. L’ensemble s’appuie sur la charte graphique existante et sur les photographies réalisées par la cliente afin de préserver l’authenticité et la proximité de la marque.

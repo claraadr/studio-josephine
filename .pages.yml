@@ -65,11 +65,12 @@ content:
           max: 2100
       - name: role
         label: "Votre rôle"
+        description: "N'est plus affiché sur la page : il complète la description du projet pour les moteurs de recherche."
         type: string
         required: true
       - name: disciplines
         label: "Disciplines"
-        description: "Les cartouches du projet, dans l'ordre d'affichage. Ils décident aussi des filtres des réalisations : Branding → Branding ; Webdesign → Webdesign et UX/UI ; Print → Print et Packaging."
+        description: "Les cartouches du projet, dans l'ordre d'affichage, repris en tête de « Services » dans l'étude de cas. Ils décident aussi des filtres des réalisations : Branding → Branding ; Webdesign → Webdesign et UX/UI ; Print → Print et Packaging."
         type: select
         required: true
         options:
@@ -77,7 +78,7 @@ content:
           values: [Branding, Webdesign, UX/UI, Print, Packaging]
       - name: savoirFaire
         label: "Savoir-faire"
-        description: "Facultatif. Texte libre (Direction artistique, Gestion de projet…), affiché dans la fiche de l'étude de cas. Sans effet sur les filtres."
+        description: "Facultatif. Texte libre (Direction artistique, Illustration…), affiché dans « Services » après les disciplines. Sans effet sur les filtres."
         type: string
         list: true
       - name: ordre
@@ -91,12 +92,42 @@ content:
         default: false
       - name: mention
         label: "Mention"
-        description: "Facultatif. Affichée en tête de page (par exemple « Projet de fin d'études »)."
+        description: "Facultatif. Affichée sous le titre de la page (par exemple « Projet de fin d'études »)."
         type: string
       - name: credits
         label: "Crédits"
+        description: "Facultatif. Affichés en petit à la fin de la fiche (Services, Secteur, Année)."
         type: string
         list: true
+      # Texte de l'étude de cas
+      - name: contexte
+        label: "Contexte"
+        description: "En haut à droite de la page, sous le titre « Contexte »."
+        type: rich-text
+        required: true
+        options:
+          format: markdown
+      - name: objectif
+        label: "Objectif"
+        description: "En haut à droite de la page, sous le Contexte."
+        type: rich-text
+        required: true
+        options:
+          format: markdown
+      - name: processus
+        label: "Processus"
+        description: "Sous la galerie."
+        type: rich-text
+        required: true
+        options:
+          format: markdown
+      - name: resultat
+        label: "Résultat"
+        description: "Sous le Processus."
+        type: rich-text
+        required: true
+        options:
+          format: markdown
       - name: conclusion
         label: "Phrase de fin"
         description: "Facultatif. Affichée en fin de page seulement si le projet n’a pas d’avis du client (projet d’école, par exemple). Sinon, c’est l’avis qui ferme la page."
@@ -121,7 +152,7 @@ content:
           extensions: [svg, png, jpg, jpeg, webp]
       - name: avis
         label: "Avis du client"
-        description: "Dès que la citation est remplie, l’avis s’affiche sur l’accueil, sur la page Réalisations et en fin d’étude de cas."
+        description: "Dès que la citation est remplie, l’avis s’affiche sur l’accueil, sur la page Réalisations et dans la galerie de l’étude de cas."
         type: object
         fields:
           - name: citation
@@ -140,7 +171,7 @@ content:
       # Images
       - name: couverture
         label: "Couverture"
-        description: "Recadrée au centre selon son emplacement (3:2, 4:5, 16:9 ou 5:4) ; gardez le sujet au centre. Sans couverture, un aplat légendé s'affiche."
+        description: "Pour les tuiles de l'accueil et de la page Réalisations, et pour l'image de partage sur les réseaux sociaux. Recadrée au centre selon l'emplacement : gardez le sujet au centre. Elle n'apparaît pas dans l'étude de cas : ajoutez-la aussi à la Galerie si besoin."
         type: object
         fields:
           - name: image
@@ -155,80 +186,25 @@ content:
           - name: legende
             label: "Légende"
             type: string
-      - name: images
-        label: "Images de l'étude de cas"
-        description: "JPG ou PNG en sRGB, 2400 px de large au minimum. Chaque image doit avoir un texte alternatif."
+      - name: galerie
+        label: "Galerie"
+        description: "JPG, PNG, WebP ou GIF, 2 400 px de large au minimum. Images horizontales, verticales ou carrées : la mise en page s'adapte. L'ordre de la liste est l'ordre d'affichage."
         type: object
+        list:
+          collapsible: true
         fields:
-          - name: ouverture
-            label: "Visuel d'ouverture"
-            description: "Facultatif. Sinon, la couverture sert de visuel d'ouverture."
-            type: object
-            fields:
-              - name: image
-                label: "Image"
-                type: image
-                options:
-                  media: images
-              - name: alt
-                label: "Texte alternatif"
-                type: string
-              - name: legende
-                label: "Légende"
-                type: string
-          - name: processus
-            label: "Groupes d'images du processus"
-            type: object
-            list:
-              collapsible: true
-            fields: &groupe
-              - name: format
-                label: "Format"
-                description: "Pleine largeur ; paire (2 images en 4:5) ; triptyque (3 images en 3:4) ; détail."
-                type: select
-                required: true
-                default: pleine
-                options:
-                  values:
-                    - value: pleine
-                      label: "Pleine largeur"
-                    - value: paire
-                      label: "Paire"
-                    - value: triptyque
-                      label: "Triptyque"
-                    - value: detail
-                      label: "Détail"
-              - name: images
-                label: "Images"
-                type: object
-                list:
-                  min: 1
-                  collapsible: false
-                fields:
-                  - name: image
-                    label: "Image"
-                    type: image
-                    options:
-                      media: images
-                  - name: alt
-                    label: "Texte alternatif"
-                    type: string
-                  - name: legende
-                    label: "Légende"
-                    type: string
-          - name: resultat
-            label: "Groupes d'images du résultat"
-            type: object
-            list:
-              collapsible: true
-            fields: *groupe
-
-      - name: body
-        label: "Texte de l'étude de cas"
-        description: "Gardez les quatre titres « Contexte », « Objectif », « Processus », « Résultat », dans cet ordre."
-        type: rich-text
-        options:
-          format: markdown
+          - name: image
+            label: "Image"
+            type: image
+            required: true
+            options:
+              media: images
+              extensions: [jpg, jpeg, png, webp, gif]
+          - name: alt
+            label: "Texte alternatif"
+            description: "Obligatoire. Décrivez ce que montre l'image, en une phrase."
+            type: string
+            required: true
 
   # ---------- Page d'accueil ----------
   - name: accueil
