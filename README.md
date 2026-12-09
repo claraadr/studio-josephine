@@ -178,7 +178,7 @@ galerie:
   hauteur et se partagent la largeur selon leurs proportions, sans recadrage. Une image seule en dernière ligne
   est centrée (720 px de haut au plus) ; sur mobile, une image par ligne. L'avis du client se glisse après
   la première ligne (à partir de 3 images), sinon après la galerie.
-- Un GIF animé devient une courte vidéo muette en boucle (ffmpeg, à la construction), avec un bouton pause,
+- Un GIF animé devient une courte vidéo muette en boucle (ffmpeg, fourni par le paquet ffmpeg-static, à la construction), avec un bouton pause,
   et reste en pause si le visiteur préfère moins d'animations.
 - Les images sont optimisées à la construction : AVIF et WebP, plusieurs largeurs, chargement différé.
 
