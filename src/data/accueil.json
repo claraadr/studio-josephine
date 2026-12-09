@@ -2,9 +2,11 @@
   "metier": "Graphiste & webdesigner freelance à Angers",
   "titre": "Je conçois des expériences graphiques où esthétique, simplicité et fonctionnalité se rencontrent.",
   "visuels": [
-    "../../../assets/projets/atelier-berlot/atelier-berlot-packaging-boites-biscuits-sales.webp",
+    "../../../assets/projets/camping-du-futur/carte-de-visite_camping-du-futur.webp",
     "../../../assets/projets/camping-du-futur/publication_camping-du-futur-identité-visuelle.webp",
-    "../../../assets/projets/camping-du-futur/carte-de-visite_camping-du-futur.webp"
+    "../../../assets/projets/atelier-berlot/atelier-berlot-packaging-boites-biscuits-sales.webp",
+    "../../../assets/projets/ehop/ehop_packaging_dentifrice-naturel.webp",
+    "../../../assets/projets/ehop/ehop-packaging-brosse-a-dents-rechargeable.webp"
   ],
   "boutonRealisations": "Mes réalisations",
   "boutonContact": "On en parle ?",
