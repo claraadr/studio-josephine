@@ -3,12 +3,15 @@
  * et GIF animés convertis en courtes vidéos.
  * L'optimisation d'images d'Astro fige les GIF (première image seulement) : chaque GIF de galerie
  * devient donc, au moment de la construction, une vidéo MP4 muette (ffmpeg), servie dans /videos/.
+ * ffmpeg vient du paquet ffmpeg-static, installé avec les autres dépendances : le site ne dépend pas
+ * de ce que la machine de construction a déjà installé.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ImageMetadata } from 'astro';
+import ffmpegStatic from 'ffmpeg-static';
 import type { Projet } from './projets';
 
 export interface ElementGalerie {
@@ -84,7 +87,7 @@ export function videoDuGif(image: ImageMetadata): Buffer {
     writeFileSync(entree, source);
     try {
       execFileSync(
-        'ffmpeg',
+        ffmpegStatic ?? 'ffmpeg',
         [
           '-y', '-loglevel', 'error',
           '-i', entree,
@@ -100,7 +103,7 @@ export function videoDuGif(image: ImageMetadata): Buffer {
       );
     } catch (erreur) {
       throw new Error(
-        `Impossible de convertir le GIF ${image.src} en vidéo : ffmpeg est-il installé ? ${(erreur as Error).message}`,
+        `Impossible de convertir le GIF ${image.src} en vidéo (ffmpeg : relancer « npm ci » pour réinstaller ffmpeg-static) : ${(erreur as Error).message}`,
       );
     }
   }
