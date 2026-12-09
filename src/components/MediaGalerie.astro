@@ -62,8 +62,10 @@ const { element: el } = Astro.props;
 )}
 
 <script>
-  // Animations (GIF convertis) : en pause si l'on préfère moins de mouvement, et un bouton pause / lecture
+  // Animations (GIF convertis) : en pause si l'on préfère moins de mouvement, et un bouton pause / lecture.
+  // La mosaïque peut exister en deux versions (grand écran / mobile) : seule la vidéo affichée joue.
   const moinsDeMouvement = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const grandEcran = window.matchMedia('(min-width: 40em)');
   for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-animation]')) {
     const bouton = video.parentElement?.querySelector<HTMLButtonElement>('[data-pause]');
     const texte = bouton?.querySelector<HTMLElement>('[data-pause-texte]');
@@ -73,7 +75,7 @@ const { element: el } = Astro.props;
       texte.textContent = video.paused ? 'Relancer l’animation' : 'Mettre l’animation en pause';
     };
     const appliquerPreference = () => {
-      if (moinsDeMouvement.matches) video.pause();
+      if (moinsDeMouvement.matches || !video.checkVisibility()) video.pause();
       else video.play().catch(() => {});
     };
     video.addEventListener('play', maj);
@@ -83,6 +85,7 @@ const { element: el } = Astro.props;
       bouton.addEventListener('click', () => (video.paused ? video.play().catch(() => {}) : video.pause()));
     }
     moinsDeMouvement.addEventListener('change', appliquerPreference);
+    grandEcran.addEventListener('change', appliquerPreference);
     appliquerPreference();
     maj();
   }
@@ -93,7 +96,7 @@ const { element: el } = Astro.props;
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover; /* le cadre a déjà les proportions de l'image : rien n'est recadré */
+    object-fit: cover; /* recadrée au centre, au format de la galerie */
   }
 
   /* Bouton pause / lecture des animations */

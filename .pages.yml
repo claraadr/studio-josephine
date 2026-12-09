@@ -188,7 +188,7 @@ content:
             type: string
       - name: galerie
         label: "Galerie"
-        description: "JPG, PNG, WebP ou GIF, 2 400 px de large au minimum. Images horizontales, verticales ou carrées : la mise en page s'adapte. L'ordre de la liste est l'ordre d'affichage."
+        description: "JPG, PNG, WebP ou GIF, 2 400 px de large au minimum. L'ordre de la liste est l'ordre d'affichage. L'image 1 ouvre la galerie en pleine largeur, recadrée en 16:9 : choisissez un paysage. Les autres paysages prennent aussi toute la largeur ; les images verticales et carrées s'empilent en mosaïque, avec leurs proportions."
         type: object
         list:
           collapsible: true
