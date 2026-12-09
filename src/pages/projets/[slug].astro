@@ -1,14 +1,16 @@
 ---
 /**
  * Étude de cas, d'après la maquette « page projet solo » (export du 9 décembre 2026) :
- * en-tête en deux colonnes (nom, sous-titre, fiche | Contexte, Objectif), galerie avec l'avis du client,
- * Processus et Résultat, phrase de fin (sans avis), projets précédent et suivant, bande de contact.
+ * en-tête en deux colonnes (nom, sous-titre, fiche | Contexte, Objectif), galerie, Processus et Résultat,
+ * avis du client (ou, sans avis, la phrase de fin), projets précédent et suivant, bande de contact.
+ * La couverture ne s'affiche pas ici : elle sert aux tuiles et à l'image de partage.
  * Tout vient de la fiche du projet dans Pages CMS, « Projets ».
  */
 import { marked } from 'marked';
 import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import GalerieProjet from '../../components/GalerieProjet.astro';
+import AvisProjet from '../../components/AvisProjet.astro';
 import BandeContact from '../../components/BandeContact.astro';
 import { projetsTries, type Projet } from '../../lib/projets';
 import { servicesDe } from '../../lib/services';
@@ -123,12 +125,22 @@ const partage = d.couverture?.image
         <h2 id="resultat" class="projet__etiquette">Résultat</h2>
         <div class="projet__texte" set:html={resultat} />
       </section>
-      {
-        !avis && d.conclusion?.trim() && (
-          <p class="projet__conclusion" set:html={texteHtml(d.conclusion)} />
-        )
-      }
     </div>
+
+    {/* L'avis du client ; sans avis (projet d'école), la phrase de fin */}
+    {
+      avis ? (
+        <div class="projet__fin">
+          <AvisProjet citation={avis.citation!} nom={avis.nom} role={avis.role} />
+        </div>
+      ) : (
+        d.conclusion?.trim() && (
+          <div class="projet__fin">
+            <p class="projet__conclusion" set:html={texteHtml(d.conclusion)} />
+          </div>
+        )
+      )
+    }
 
     <nav class="projet__navigation" aria-label="Autres projets">
       <a class="bouton bouton--contour" href={url(`/projets/${precedent.id}/`)}>
@@ -265,14 +277,19 @@ const partage = d.couverture?.image
     }
   }
 
-  /* Phrase de fin, quand le projet n'a pas d'avis du client */
+  /* ---------- Avis du client, ou phrase de fin : centré, 80 px sous le Résultat ---------- */
+  .projet__fin {
+    margin-top: clamp(3.5rem, 2.5rem + 2.5vw, 5rem);
+  }
+
   .projet__conclusion {
-    margin-top: var(--space-m);
+    max-inline-size: 46.25rem; /* 740 px, comme l'avis */
+    margin-inline: auto;
     font-family: var(--font-titres);
-    font-size: var(--step-2);
-    font-weight: 500;
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    font-weight: 700;
     line-height: 1.3;
-    letter-spacing: -0.01em;
+    text-align: center;
     text-wrap: balance;
   }
 

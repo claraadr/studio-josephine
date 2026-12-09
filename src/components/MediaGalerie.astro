@@ -1,0 +1,141 @@
+---
+/**
+ * Une image de la galerie d'une étude de cas : optimisée (AVIF, WebP, plusieurs largeurs, chargement différé),
+ * ou, pour un GIF, la courte vidéo qui en est tirée (muette, en boucle), avec un bouton pause / lecture.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { typo } from '../lib/typographie.mjs';
+
+interface Props {
+  element: {
+    image: ImageMetadata;
+    alt: string;
+    sizes: string;
+    largeurs: number[];
+    video?: string;
+    affiche?: string;
+  };
+}
+
+const { element: el } = Astro.props;
+---
+
+{el.video ? (
+  <Fragment>
+    <video
+      class="galerie__media"
+      src={el.video}
+      poster={el.affiche}
+      width={el.image.width}
+      height={el.image.height}
+      aria-label={typo(el.alt)}
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      data-animation
+    />
+    <button type="button" class="galerie__pause" data-pause hidden>
+      <svg class="galerie__icone galerie__icone--pause" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="3.5" y="2.5" width="3" height="11" rx="1" />
+        <rect x="9.5" y="2.5" width="3" height="11" rx="1" />
+      </svg>
+      <svg class="galerie__icone galerie__icone--lecture" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L6.2 2.1A.8.8 0 0 0 5 2.8Z" />
+      </svg>
+      <span class="visually-hidden" data-pause-texte>Mettre l’animation en pause</span>
+    </button>
+  </Fragment>
+) : (
+  <Picture
+    src={el.image}
+    alt={typo(el.alt)}
+    formats={['avif', 'webp']}
+    widths={el.largeurs}
+    sizes={el.sizes}
+    loading="lazy"
+    decoding="async"
+    class="galerie__media"
+  />
+)}
+
+<script>
+  // Animations (GIF convertis) : en pause si l'on préfère moins de mouvement, et un bouton pause / lecture
+  const moinsDeMouvement = window.matchMedia('(prefers-reduced-motion: reduce)');
+  for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-animation]')) {
+    const bouton = video.parentElement?.querySelector<HTMLButtonElement>('[data-pause]');
+    const texte = bouton?.querySelector<HTMLElement>('[data-pause-texte]');
+    const maj = () => {
+      if (!bouton || !texte) return;
+      bouton.classList.toggle('galerie__pause--lecture', video.paused);
+      texte.textContent = video.paused ? 'Relancer l’animation' : 'Mettre l’animation en pause';
+    };
+    const appliquerPreference = () => {
+      if (moinsDeMouvement.matches) video.pause();
+      else video.play().catch(() => {});
+    };
+    video.addEventListener('play', maj);
+    video.addEventListener('pause', maj);
+    if (bouton) {
+      bouton.hidden = false;
+      bouton.addEventListener('click', () => (video.paused ? video.play().catch(() => {}) : video.pause()));
+    }
+    moinsDeMouvement.addEventListener('change', appliquerPreference);
+    appliquerPreference();
+    maj();
+  }
+</script>
+
+<style>
+  .galerie__media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* le cadre a déjà les proportions de l'image : rien n'est recadré */
+  }
+
+  /* Bouton pause / lecture des animations */
+  .galerie__pause {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--c-bordeaux);
+    color: var(--c-lin);
+    cursor: pointer;
+  }
+
+  .galerie__pause[hidden] {
+    display: none;
+  }
+
+  .galerie__pause:hover {
+    background: color-mix(in srgb, var(--c-bordeaux) 82%, #000);
+  }
+
+  .galerie__pause:focus-visible {
+    outline-offset: 3px;
+  }
+
+  .galerie__icone {
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
+  }
+
+  .galerie__icone--lecture,
+  .galerie__pause--lecture .galerie__icone--pause {
+    display: none;
+  }
+
+  .galerie__pause--lecture .galerie__icone--lecture {
+    display: block;
+  }
+</style>

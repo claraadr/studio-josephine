@@ -1,6 +1,6 @@
 ---
 /**
- * L'avis du client dans la galerie d'une étude de cas (maquette « page projet solo ») :
+ * L'avis du client en fin d'étude de cas, sous le Résultat (maquette « page projet solo ») :
  * la citation en gras, puis le nom et la fonction, en italique. Sur fond crème, sans vichy.
  */
 import { typo } from '../lib/typographie.mjs';
@@ -36,7 +36,7 @@ const fonction = role ? role.charAt(0).toLowerCase() + role.slice(1) : '';
     justify-items: center;
     gap: 1rem;
     max-inline-size: 46.25rem; /* 740 px */
-    margin: 2rem auto; /* + 24 px d'écart de la galerie = 56 px au-dessus et en dessous */
+    margin: 0 auto;
     text-align: center;
   }
 

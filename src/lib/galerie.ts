@@ -1,5 +1,6 @@
 /**
- * Galerie des études de cas : lignes de deux images, et GIF animés convertis en courtes vidéos.
+ * Galerie des études de cas : images horizontales en pleine largeur, verticales et carrées par lignes de 3 au plus,
+ * et GIF animés convertis en courtes vidéos.
  * L'optimisation d'images d'Astro fige les GIF (première image seulement) : chaque GIF de galerie
  * devient donc, au moment de la construction, une vidéo MP4 muette (ffmpeg), servie dans /videos/.
  */
@@ -15,10 +16,36 @@ export interface ElementGalerie {
   alt: string;
 }
 
-/** Les éléments, deux par ligne, dans l'ordre du CMS ; la dernière ligne peut n'en compter qu'un. */
-export function lignes<T>(elements: T[]): T[][] {
-  const resultat: T[][] = [];
-  for (let i = 0; i < elements.length; i += 2) resultat.push(elements.slice(i, i + 2));
+/** Au-delà de ce rapport largeur / hauteur, une image est horizontale et prend toute la largeur. */
+export const SEUIL_HORIZONTALE = 1.2;
+
+/**
+ * Répartit n images en lignes de « max » images au plus, aussi égales que possible,
+ * les plus longues d'abord : 4 → 2 + 2 ; 5 → 3 + 2 ; 7 → 3 + 2 + 2 (max = 3) ; 3 → 2 + 1 (max = 2).
+ */
+export function repartir(n: number, max: number): number[] {
+  const nbLignes = Math.ceil(n / max);
+  const base = Math.floor(n / nbLignes);
+  const reste = n % nbLignes;
+  return Array.from({ length: nbLignes }, (_, i) => base + (i < reste ? 1 : 0));
+}
+
+export type Bloc<T> = { type: 'horizontale'; element: T } | { type: 'groupe'; elements: T[] };
+
+/**
+ * Découpe la galerie, dans l'ordre du CMS : chaque image horizontale seule, et les images verticales
+ * ou carrées qui se suivent, regroupées (elles seront ensuite réparties en lignes).
+ */
+export function blocs<T extends { image: ImageMetadata }>(elements: T[]): Bloc<T>[] {
+  const resultat: Bloc<T>[] = [];
+  for (const el of elements) {
+    if (proportions(el.image) > SEUIL_HORIZONTALE) resultat.push({ type: 'horizontale', element: el });
+    else {
+      const dernier = resultat.at(-1);
+      if (dernier?.type === 'groupe') dernier.elements.push(el);
+      else resultat.push({ type: 'groupe', elements: [el] });
+    }
+  }
   return resultat;
 }
 

@@ -43,16 +43,16 @@ processus: |-
 resultat: |-
   Six saveurs, six couleurs et des dessins tracés à la main. Ensemble, les boîtes forment une gamme qu'on repère de loin dans les rayons, avec juste ce qu'il faut de caractère pour donner envie d'y goûter. De près, on sait tout de suite ce qu'on tient entre les mains, et l'on devine l'artisan derrière chaque trait. L'identité d'Atelier Berlot garde sa douceur ; elle a simplement gagné en gourmandise. Et à l'atelier, les boîtes se préparent plus vite : il reste plus de temps pour les biscuits.
 
-# Galerie de l'étude de cas, dans l'ordre d'affichage (lignes de deux images)
+# Galerie de l'étude de cas, dans l'ordre d'affichage
 galerie:
   - image: ../../../assets/projets/atelier-berlot/atelier-berlot-packaging-boites-biscuits-sales.webp
     alt: Boîtes de biscuits salés Atelier Berlot
+  - image: ../../../assets/projets/atelier-berlot/packagings-atelier-berlot-2026.gif
+    alt: "Animation : la boîte Atelier Berlot passe d'une saveur à l'autre, chacune avec sa couleur (quinoa, moutarde, romarin…)"
   - image: ../../../assets/projets/atelier-berlot/atelier_berlot-pack-biscuits_salés_carvi.webp
     alt: palette de couleurs des saveurs salées
   - image: ../../../assets/projets/atelier-berlot/illustrations-packagings-atelier-berlot.webp
     alt: "Illustrations dessinées à la main pour chaque saveur : thym, quinoa, carvi, romarin, graines de moutarde, sarrasin, crackers et sablés salés"
-  - image: ../../../assets/projets/atelier-berlot/packagings-atelier-berlot-2026.gif
-    alt: "Animation : la boîte Atelier Berlot passe d'une saveur à l'autre, chacune avec sa couleur (quinoa, moutarde, romarin…)"
   - image: ../../../assets/projets/atelier-berlot/atelier-berlot-boites-biscuits-sales-graphisme.webp
     alt: 6 packagings biscuits salés d'Atelier Berlot
 ---

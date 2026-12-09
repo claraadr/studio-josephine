@@ -1,19 +1,18 @@
 ---
 /**
- * Galerie d'une étude de cas (maquette « page projet solo ») : deux images par ligne, dans l'ordre du CMS.
- * Dans une ligne, les deux images ont la même hauteur et leurs largeurs suivent leurs proportions
- * (lues dans les fichiers) pour remplir toute la largeur, sans recadrage. Une image seule en dernière
- * ligne est centrée, 720 px de haut au plus. Sur mobile : une image par ligne.
+ * Galerie d'une étude de cas (maquette « page projet solo ») : une colonne centrée de 872 px, dans l'ordre du CMS.
+ * - Une image horizontale (rapport largeur / hauteur au-delà de 1,2) prend toute la largeur.
+ * - Les images verticales ou carrées qui se suivent forment des lignes de 3 au plus (4 → 2 + 2, 5 → 3 + 2…) :
+ *   même hauteur dans une ligne, largeurs au prorata de leurs proportions. Seule, une image fait la moitié
+ *   de la colonne, centrée. Sur mobile, ces images vont par 2 au plus.
+ * Aucun recadrage : les proportions sont lues dans les fichiers à la construction.
  * Un GIF devient une courte vidéo muette en boucle, en pause si l'on préfère moins d'animations.
- * L'avis du client se glisse après la première ligne (si la galerie compte au moins 3 images),
- * sinon après la galerie.
  */
 import { Picture, getImage } from 'astro:assets';
-import { lignes, estGif, proportions, nomVideo, type ElementGalerie } from '../lib/galerie';
+import { blocs, repartir, estGif, proportions, nomVideo, type ElementGalerie } from '../lib/galerie';
 import type { Projet } from '../lib/projets';
-import { typo } from '../lib/typographie.mjs';
 import { url } from '../lib/url';
-import AvisProjet from './AvisProjet.astro';
+import MediaGalerie from './MediaGalerie.astro';
 
 interface Props {
   projet: Projet;
@@ -21,207 +20,150 @@ interface Props {
 
 const { projet } = Astro.props;
 const elements: ElementGalerie[] = projet.data.galerie ?? [];
-const avis = projet.data.avis?.citation?.trim() ? projet.data.avis : null;
-// L'avis se place après la première ligne si la galerie compte au moins 3 images, sinon après la dernière
-const ligneAvis = elements.length >= 3 ? 0 : Math.ceil(elements.length / 2) - 1;
 
+const COLONNE = 872; // px, largeur de la galerie sur grand écran
 const ECART = 24; // px, entre les images
-const CONTENU = 1200; // px, largeur du contenu sur grand écran
 
-// Chaque élément, prêt à afficher : proportions, tailles annoncées au navigateur, vidéo éventuelle
-const preparer = async (el: ElementGalerie, ligne: ElementGalerie[]) => {
-  const index = elements.indexOf(el);
-  const r = proportions(el.image);
+// Part de la largeur occupée par chaque image d'une ligne (0 à 1), écarts déduits
+const parts = (ligne: ElementGalerie[], largeur: number) => {
+  if (ligne.length === 1) return [0.5];
   const total = ligne.reduce((s, e) => s + proportions(e.image), 0);
-  // Largeur occupée sur grand écran : une part de la ligne, ou l'image seule (720 px de haut au plus)
-  const largeur =
-    ligne.length === 1 ? Math.min(CONTENU, Math.round(720 * r)) : Math.round(((CONTENU - ECART) * r) / total);
-  const part = Math.round((largeur / CONTENU) * 100);
-  const sizes = `(min-width: 82rem) ${largeur}px, (min-width: 40em) ${part}vw, 100vw`;
-  const largeurs = [480, 720, 960, 1280, 1600, 2000, 2400].filter((l) => l < el.image.width);
-  largeurs.push(Math.min(el.image.width, 2400));
-  if (!estGif(el.image)) return { ...el, r, sizes, largeurs };
-  const affiche = await getImage({ src: el.image, format: 'webp', width: Math.min(el.image.width, 1600) });
-  return { ...el, r, sizes, largeurs, video: url(`/videos/${nomVideo(projet, index)}.mp4`), affiche: affiche.src };
+  return ligne.map((e) => ((largeur - ECART * (ligne.length - 1)) * proportions(e.image)) / total / largeur);
 };
 
-const rangees = await Promise.all(lignes(elements).map((ligne) => Promise.all(ligne.map((el) => preparer(el, ligne)))));
+// Découpe un groupe en lignes de « max » images au plus
+const enLignes = (groupe: ElementGalerie[], max: number) => {
+  let i = 0;
+  return repartir(groupe.length, max).map((n) => groupe.slice(i, (i += n)));
+};
+
+// Chaque élément, prêt à afficher : proportions, tailles annoncées au navigateur, vidéo éventuelle
+const preparer = async (el: ElementGalerie, partBureau: number, partMobile: number) => {
+  const index = elements.indexOf(el);
+  const sizes = `(min-width: 60em) ${Math.round(COLONNE * partBureau)}px, (min-width: 40em) ${Math.round(partBureau * 90)}vw, ${Math.round(partMobile * 92)}vw`;
+  const largeurs = [480, 720, 960, 1280, 1600, 2000, 2400].filter((l) => l < el.image.width);
+  largeurs.push(Math.min(el.image.width, 2400));
+  const base = { ...el, r: proportions(el.image), sizes, largeurs };
+  if (!estGif(el.image)) return base;
+  const affiche = await getImage({ src: el.image, format: 'webp', width: Math.min(el.image.width, 1600) });
+  return { ...base, video: url(`/videos/${nomVideo(projet, index)}.mp4`), affiche: affiche.src };
+};
+
+type Pret = Awaited<ReturnType<typeof preparer>> & {
+  sautBureau?: boolean; // commence une ligne sur grand écran
+  sautMobile?: boolean; // commence une ligne sur mobile
+  seulBureau?: boolean; // seul sur sa ligne sur grand écran : moitié de la colonne, centré
+  seulMobile?: boolean;
+};
+
+const rendu = await Promise.all(
+  blocs(elements).map(async (bloc) => {
+    if (bloc.type === 'horizontale') return { horizontale: await preparer(bloc.element, 1, 1) };
+    const groupe = bloc.elements;
+    const lignesBureau = enLignes(groupe, 3);
+    const lignesMobile = enLignes(groupe, 2);
+    const ligneDe = (lignes: ElementGalerie[][], el: ElementGalerie) => lignes.find((l) => l.includes(el))!;
+    const items: Pret[] = await Promise.all(
+      groupe.map(async (el) => {
+        const lb = ligneDe(lignesBureau, el);
+        const lm = ligneDe(lignesMobile, el);
+        const pret: Pret = await preparer(el, parts(lb, COLONNE)[lb.indexOf(el)], parts(lm, 360)[lm.indexOf(el)]);
+        pret.sautBureau = lb[0] === el && el !== groupe[0];
+        pret.sautMobile = lm[0] === el && el !== groupe[0];
+        pret.seulBureau = lb.length === 1;
+        pret.seulMobile = lm.length === 1;
+        return pret;
+      }),
+    );
+    return { groupe: items };
+  }),
+);
 ---
 
 {
-  (rangees.length > 0 || avis) && (
+  rendu.length > 0 && (
     <div class="galerie">
-      {rangees.map((rangee, i) => (
-        <Fragment>
-          <div class:list={['galerie__ligne', { 'galerie__ligne--seule': rangee.length === 1 }]}>
-            {rangee.map((el) => (
-              <div class="galerie__element" style={`--r: ${el.r.toFixed(5)}`}>
-                {el.video ? (
-                  <Fragment>
-                    <video
-                      class="galerie__media"
-                      src={el.video}
-                      poster={el.affiche}
-                      width={el.image.width}
-                      height={el.image.height}
-                      aria-label={typo(el.alt)}
-                      autoplay
-                      muted
-                      loop
-                      playsinline
-                      preload="metadata"
-                      data-animation
-                    />
-                    <button type="button" class="galerie__pause" data-pause hidden>
-                      <svg class="galerie__icone galerie__icone--pause" viewBox="0 0 16 16" aria-hidden="true">
-                        <rect x="3.5" y="2.5" width="3" height="11" rx="1" />
-                        <rect x="9.5" y="2.5" width="3" height="11" rx="1" />
-                      </svg>
-                      <svg class="galerie__icone galerie__icone--lecture" viewBox="0 0 16 16" aria-hidden="true">
-                        <path d="M5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L6.2 2.1A.8.8 0 0 0 5 2.8Z" />
-                      </svg>
-                      <span class="visually-hidden" data-pause-texte>Mettre l’animation en pause</span>
-                    </button>
-                  </Fragment>
-                ) : (
-                  <Picture
-                    src={el.image}
-                    alt={typo(el.alt)}
-                    formats={['avif', 'webp']}
-                    widths={el.largeurs}
-                    sizes={el.sizes}
-                    loading="lazy"
-                    decoding="async"
-                    class="galerie__media"
-                  />
-                )}
-              </div>
+      {rendu.map((bloc) =>
+        bloc.horizontale ? (
+          <div class="galerie__element" style={`--r: ${bloc.horizontale.r.toFixed(5)}`}>
+            <MediaGalerie element={bloc.horizontale} />
+          </div>
+        ) : (
+          <div class="galerie__groupe">
+            {bloc.groupe!.map((el) => (
+              <Fragment>
+                {el.sautBureau && <span class="galerie__saut galerie__saut--bureau" aria-hidden="true" />}
+                {el.sautMobile && <span class="galerie__saut galerie__saut--mobile" aria-hidden="true" />}
+                <div
+                  class:list={['galerie__element', { 'galerie__element--seul-bureau': el.seulBureau, 'galerie__element--seul-mobile': el.seulMobile }]}
+                  style={`--r: ${el.r.toFixed(5)}`}
+                >
+                  <MediaGalerie element={el} />
+                </div>
+              </Fragment>
             ))}
           </div>
-          {i === ligneAvis && avis && <AvisProjet citation={avis.citation!} nom={avis.nom} role={avis.role} />}
-        </Fragment>
-      ))}
-      {rangees.length === 0 && avis && <AvisProjet citation={avis.citation!} nom={avis.nom} role={avis.role} />}
+        ),
+      )}
     </div>
   )
 }
 
-<script>
-  // Animations (GIF convertis) : en pause si l'on préfère moins de mouvement, et un bouton pause / lecture
-  const moinsDeMouvement = window.matchMedia('(prefers-reduced-motion: reduce)');
-  for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-animation]')) {
-    const bouton = video.parentElement?.querySelector<HTMLButtonElement>('[data-pause]');
-    const texte = bouton?.querySelector<HTMLElement>('[data-pause-texte]');
-    const maj = () => {
-      if (!bouton || !texte) return;
-      bouton.classList.toggle('galerie__pause--lecture', video.paused);
-      texte.textContent = video.paused ? 'Relancer l’animation' : 'Mettre l’animation en pause';
-    };
-    const appliquerPreference = () => {
-      if (moinsDeMouvement.matches) video.pause();
-      else video.play().catch(() => {});
-    };
-    video.addEventListener('play', maj);
-    video.addEventListener('pause', maj);
-    if (bouton) {
-      bouton.hidden = false;
-      bouton.addEventListener('click', () => (video.paused ? video.play().catch(() => {}) : video.pause()));
-    }
-    moinsDeMouvement.addEventListener('change', appliquerPreference);
-    appliquerPreference();
-    maj();
-  }
-</script>
-
 <style>
   .galerie {
     display: grid;
-    gap: 1.5rem; /* 24 px, entre les lignes comme entre les images */
+    gap: 1.5rem; /* 24 px, le même écart partout */
+    max-inline-size: 54.5rem; /* 872 px */
+    margin-inline: auto;
   }
 
-  .galerie__ligne {
+  /* Images verticales et carrées : lignes à hauteur égale, largeurs au prorata des proportions.
+     Les retours à la ligne sont explicites (un « saut » par ligne), différents sur mobile et grand écran. */
+  .galerie__groupe {
     display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 1.5rem;
+  }
+
+  .galerie__groupe .galerie__element {
+    flex: var(--r) 1 0;
+    min-width: 0;
+  }
+
+  .galerie__saut {
+    flex: 0 0 100%;
+    height: 1.5rem; /* l'écart entre deux lignes */
   }
 
   .galerie__element {
     position: relative;
     overflow: hidden;
     aspect-ratio: var(--r);
-    border-radius: 1rem;
+    border-radius: 1rem; /* comme les tuiles des réalisations */
     background: color-mix(in srgb, var(--c-bordeaux) 16%, var(--c-lin)); /* comme une tuile sans image */
   }
 
-  .galerie__media {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover; /* le cadre a déjà les proportions de l'image : rien n'est recadré */
+  /* Mobile : verticales et carrées par 2 au plus ; seule, une image fait la moitié de la largeur */
+  @media (max-width: 39.99em) {
+    .galerie__saut--bureau {
+      display: none;
+    }
+
+    .galerie__groupe .galerie__element--seul-mobile {
+      flex: 0 0 calc(50% - 0.75rem);
+      margin-inline: auto;
+    }
   }
 
-  /* Tablette et grand écran : deux images par ligne, même hauteur, largeurs au prorata des proportions */
   @media (min-width: 40em) {
-    .galerie__ligne {
-      flex-direction: row;
+    .galerie__saut--mobile {
+      display: none;
     }
 
-    .galerie__element {
-      flex: var(--r) 1 0;
-      min-width: 0;
+    .galerie__groupe .galerie__element--seul-bureau {
+      flex: 0 0 50%;
+      margin-inline: auto;
     }
-
-    /* Une image seule en dernière ligne : centrée, dans ses proportions, 720 px de haut au plus */
-    .galerie__ligne--seule {
-      justify-content: center;
-    }
-
-    .galerie__ligne--seule .galerie__element {
-      flex: 0 1 auto;
-      width: min(100%, 45rem * var(--r));
-    }
-  }
-
-  /* Bouton pause / lecture des animations */
-  .galerie__pause {
-    position: absolute;
-    right: 1rem;
-    bottom: 1rem;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border: 0;
-    border-radius: 50%;
-    background: var(--c-bordeaux);
-    color: var(--c-lin);
-    cursor: pointer;
-  }
-
-  .galerie__pause[hidden] {
-    display: none;
-  }
-
-  .galerie__pause:hover {
-    background: color-mix(in srgb, var(--c-bordeaux) 82%, #000);
-  }
-
-  .galerie__pause:focus-visible {
-    outline-offset: 3px;
-  }
-
-  .galerie__icone {
-    width: 1rem;
-    height: 1rem;
-    fill: currentColor;
-  }
-
-  .galerie__icone--lecture,
-  .galerie__pause--lecture .galerie__icone--pause {
-    display: none;
-  }
-
-  .galerie__pause--lecture .galerie__icone--lecture {
-    display: block;
   }
 </style>
