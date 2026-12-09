@@ -1,15 +1,16 @@
 ---
 /**
  * Galerie d'une étude de cas (maquette « page projet solo ») : une colonne centrée de 872 px, dans l'ordre du CMS.
- * Trois formats (src/lib/galerie.ts) : chaque image prend le plus proche de ses proportions, recadrée au centre.
- * - Paysage (16:9) : toute la largeur. L'image 1 est toujours en paysage.
- * - Portrait (4:5) et carré : les images du même format qui se suivent forment des lignes de 3 au plus
- *   (4 → 2 + 2, 5 → 3 + 2…), toutes de la même taille. Une ligne ne mélange jamais deux formats.
- *   Seule, une image garde la taille qu'elle aurait dans une ligne de 2, centrée. Sur mobile, par 2 au plus.
+ * - L'image 1 et les paysages (3:2 et plus large) : toute la largeur, recadrés en 16:9.
+ * - Les autres images qui se suivent s'empilent en colonnes, façon Pinterest, avec leurs vraies proportions
+ *   (src/lib/galerie.ts, empiler) : 2 ou 3 colonnes sur grand écran, selon ce qui aligne le mieux le bas
+ *   de la mosaïque ; 2 sur mobile (1 si deux colonnes laisseraient un trop grand vide). Pour que le bas soit
+ *   droit, les colonnes courtes sont légèrement étirées (images recadrées au centre, 25 % au plus).
+ *   Seule, une image fait la moitié de la largeur, centrée.
  * Un GIF devient une courte vidéo muette en boucle, en pause si l'on préfère moins d'animations.
  */
-import { Picture, getImage } from 'astro:assets';
-import { blocs, repartir, estGif, nomVideo, proportions, FORMATS, type ElementGalerie } from '../lib/galerie';
+import { getImage } from 'astro:assets';
+import { blocs, empiler, estGif, nomVideo, proportions, PAYSAGE, type ElementGalerie, type Empilement } from '../lib/galerie';
 import type { Projet } from '../lib/projets';
 import { url } from '../lib/url';
 import MediaGalerie from './MediaGalerie.astro';
@@ -22,20 +23,29 @@ const { projet } = Astro.props;
 const elements: ElementGalerie[] = projet.data.galerie ?? [];
 
 const COLONNE = 872; // px, largeur de la galerie sur grand écran
+const MOBILE = 360; // px, largeur de référence de la galerie sur mobile
 const ECART = 24; // px, entre les images
 
-// Part de la largeur occupée par une image d'une ligne de n (0 à 1), écarts déduits ;
-// seule, elle a la taille d'une image d'une ligne de 2
-const part = (n: number, largeur: number) => {
-  const parLigne = Math.max(n, 2);
-  return (largeur - ECART * (parLigne - 1)) / parLigne / largeur;
+// Largeur d'une colonne quand la galerie en compte k
+const largeurColonne = (largeur: number, k: number) => (largeur - ECART * (k - 1)) / k;
+const empilerSur = (groupe: ElementGalerie[], largeur: number, k: number) => empiler(groupe, k, ECART / largeurColonne(largeur, k));
+
+// Grand écran : 2 colonnes, ou 3 si cela aligne nettement mieux le bas de la mosaïque
+const choisirBureau = (groupe: ElementGalerie[]) =>
+  [2, 3]
+    .filter((k) => k <= groupe.length)
+    .map((k) => empilerSur(groupe, COLONNE, k))
+    .reduce((a, b) => (b.recadrage < a.recadrage - 0.03 ? b : a));
+
+// Mobile : 2 colonnes, ou une seule si deux laisseraient un trop grand vide
+const choisirMobile = (groupe: ElementGalerie[]) => {
+  const deux = empilerSur(groupe, MOBILE, 2);
+  return deux.aligne || groupe.length < 3 ? deux : empilerSur(groupe, MOBILE, 1);
 };
 
-// Découpe un groupe en lignes de « max » images au plus
-const enLignes = (groupe: ElementGalerie[], max: number) => {
-  let i = 0;
-  return repartir(groupe.length, max).map((n) => groupe.slice(i, (i += n)));
-};
+const memeRepartition = (a: Empilement<ElementGalerie>, b: Empilement<ElementGalerie>) =>
+  a.colonnes.length === b.colonnes.length &&
+  a.colonnes.every((c, j) => c.length === b.colonnes[j].length && c.every((el, i) => el === b.colonnes[j][i]));
 
 // Chaque élément, prêt à afficher : proportions, tailles annoncées au navigateur, vidéo éventuelle
 const preparer = async (el: ElementGalerie, r: number, partBureau: number, partMobile: number) => {
@@ -53,33 +63,37 @@ const preparer = async (el: ElementGalerie, r: number, partBureau: number, partM
   return { ...base, video: url(`/videos/${nomVideo(projet, index)}.mp4`), affiche: affiche.src };
 };
 
-type Pret = Awaited<ReturnType<typeof preparer>> & {
-  sautBureau?: boolean; // commence une ligne sur grand écran
-  sautMobile?: boolean; // commence une ligne sur mobile
-  seulBureau?: boolean; // seul sur sa ligne sur grand écran : moitié de la colonne, centré
-  seulMobile?: boolean;
+type Ecrans = 'tous' | 'bureau' | 'mobile';
+
+// Une mosaïque prête à afficher, pour un type d'écran ou pour tous
+const disposer = async (bureau: Empilement<ElementGalerie>, mobile: Empilement<ElementGalerie>, ecrans: Ecrans, seul: boolean) => {
+  // Une image étirée s'affiche un peu plus large que sa colonne : on demande une image en conséquence
+  const etire = (e: Empilement<ElementGalerie>) => (e.aligne ? 1 / (1 - e.recadrage) : 1);
+  const partBureau = seul ? 0.5 : (largeurColonne(COLONNE, bureau.colonnes.length) / COLONNE) * etire(bureau);
+  const partMobile = seul ? 0.5 : (largeurColonne(MOBILE, mobile.colonnes.length) / MOBILE) * etire(mobile);
+  const source = ecrans === 'mobile' ? mobile : bureau;
+  return {
+    ecrans,
+    seul,
+    aligneBureau: ecrans !== 'mobile' && bureau.aligne,
+    aligneMobile: ecrans !== 'bureau' && mobile.aligne,
+    colonnes: await Promise.all(
+      source.colonnes.map((c) => Promise.all(c.map((el) => preparer(el, proportions(el.image), partBureau, partMobile)))),
+    ),
+  };
 };
 
 const rendu = await Promise.all(
   blocs(elements).map(async (bloc) => {
-    if (bloc.type === 'paysage') return { horizontale: await preparer(bloc.element, FORMATS.paysage, 1, 1) };
+    if (bloc.type === 'paysage') return { paysage: await preparer(bloc.element, PAYSAGE, 1, 1) };
     const groupe = bloc.elements;
-    const lignesBureau = enLignes(groupe, 3);
-    const lignesMobile = enLignes(groupe, 2);
-    const ligneDe = (lignes: ElementGalerie[][], el: ElementGalerie) => lignes.find((l) => l.includes(el))!;
-    const items: Pret[] = await Promise.all(
-      groupe.map(async (el) => {
-        const lb = ligneDe(lignesBureau, el);
-        const lm = ligneDe(lignesMobile, el);
-        const pret: Pret = await preparer(el, FORMATS[bloc.format], part(lb.length, COLONNE), part(lm.length, 360));
-        pret.sautBureau = lb[0] === el && el !== groupe[0];
-        pret.sautMobile = lm[0] === el && el !== groupe[0];
-        pret.seulBureau = lb.length === 1;
-        pret.seulMobile = lm.length === 1;
-        return pret;
-      }),
-    );
-    return { groupe: items };
+    const bureau = choisirBureau(groupe);
+    const mobile = choisirMobile(groupe);
+    // Même répartition sur grand écran et sur mobile : une seule mosaïque ; sinon, une par type d'écran
+    const mosaiques = memeRepartition(bureau, mobile)
+      ? [await disposer(bureau, mobile, 'tous', groupe.length === 1)]
+      : [await disposer(bureau, mobile, 'bureau', false), await disposer(bureau, mobile, 'mobile', false)];
+    return { mosaiques };
   }),
 );
 ---
@@ -88,25 +102,34 @@ const rendu = await Promise.all(
   rendu.length > 0 && (
     <div class="galerie">
       {rendu.map((bloc) =>
-        bloc.horizontale ? (
-          <div class="galerie__element" style={`--r: ${bloc.horizontale.r.toFixed(5)}`}>
-            <MediaGalerie element={bloc.horizontale} />
+        bloc.paysage ? (
+          <div class="galerie__element" style={`--r: ${bloc.paysage.r.toFixed(5)}`}>
+            <MediaGalerie element={bloc.paysage} />
           </div>
         ) : (
-          <div class="galerie__groupe">
-            {bloc.groupe!.map((el) => (
-              <Fragment>
-                {el.sautBureau && <span class="galerie__saut galerie__saut--bureau" aria-hidden="true" />}
-                {el.sautMobile && <span class="galerie__saut galerie__saut--mobile" aria-hidden="true" />}
-                <div
-                  class:list={['galerie__element', { 'galerie__element--seul-bureau': el.seulBureau, 'galerie__element--seul-mobile': el.seulMobile }]}
-                  style={`--r: ${el.r.toFixed(5)}`}
-                >
-                  <MediaGalerie element={el} />
+          bloc.mosaiques!.map((m) => (
+            <div
+              class:list={[
+                'galerie__mosaique',
+                `galerie__mosaique--${m.ecrans}`,
+                {
+                  'galerie__mosaique--seule': m.seul,
+                  'galerie__mosaique--alignee-bureau': m.aligneBureau,
+                  'galerie__mosaique--alignee-mobile': m.aligneMobile,
+                },
+              ]}
+            >
+              {m.colonnes.map((colonne) => (
+                <div class="galerie__colonne">
+                  {colonne.map((el) => (
+                    <div class="galerie__element" style={`--r: ${el.r.toFixed(5)}; --h: ${(1 / el.r).toFixed(5)}`}>
+                      <MediaGalerie element={el} />
+                    </div>
+                  ))}
                 </div>
-              </Fragment>
-            ))}
-          </div>
+              ))}
+            </div>
+          ))
         ),
       )}
     </div>
@@ -121,25 +144,6 @@ const rendu = await Promise.all(
     margin-inline: auto;
   }
 
-  /* Portraits et carrés : lignes d'images de même format, donc de même taille.
-     Les retours à la ligne sont explicites (un « saut » par ligne), différents sur mobile et grand écran. */
-  .galerie__groupe {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    column-gap: 1.5rem;
-  }
-
-  .galerie__groupe .galerie__element {
-    flex: var(--r) 1 0;
-    min-width: 0;
-  }
-
-  .galerie__saut {
-    flex: 0 0 100%;
-    height: 1.5rem; /* l'écart entre deux lignes */
-  }
-
   .galerie__element {
     position: relative;
     overflow: hidden;
@@ -148,26 +152,57 @@ const rendu = await Promise.all(
     background: color-mix(in srgb, var(--c-bordeaux) 16%, var(--c-lin)); /* comme une tuile sans image */
   }
 
-  /* Mobile : portraits et carrés par 2 au plus ; seule, une image garde la taille d'une ligne de 2 */
+  /* Mosaïque : des colonnes côte à côte, les images empilées dans chaque colonne */
+  .galerie__mosaique {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .galerie__colonne {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  /* Une image seule : la moitié de la largeur, centrée */
+  .galerie__mosaique--seule {
+    justify-content: center;
+  }
+
+  .galerie__mosaique--seule .galerie__colonne {
+    flex: 0 0 calc(50% - 0.75rem);
+  }
+
+  /* Bas de la mosaïque aligné : les colonnes courtes s'étirent, chaque image au prorata de sa hauteur
+     (même recadrage pour toutes les images d'une colonne) */
   @media (max-width: 39.99em) {
-    .galerie__saut--bureau {
+    .galerie__mosaique--bureau {
       display: none;
     }
 
-    .galerie__groupe .galerie__element--seul-mobile {
-      flex: 0 0 calc(50% - 0.75rem);
-      margin-inline: auto;
+    .galerie__mosaique--alignee-mobile {
+      align-items: stretch;
+    }
+
+    .galerie__mosaique--alignee-mobile .galerie__element {
+      flex-grow: var(--h);
     }
   }
 
   @media (min-width: 40em) {
-    .galerie__saut--mobile {
+    .galerie__mosaique--mobile {
       display: none;
     }
 
-    .galerie__groupe .galerie__element--seul-bureau {
-      flex: 0 0 calc(50% - 0.75rem);
-      margin-inline: auto;
+    .galerie__mosaique--alignee-bureau {
+      align-items: stretch;
+    }
+
+    .galerie__mosaique--alignee-bureau .galerie__element {
+      flex-grow: var(--h);
     }
   }
 </style>

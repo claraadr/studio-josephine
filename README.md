@@ -146,7 +146,7 @@ Directement sur GitHub :
 | `galerie` | Les images de l'étude de cas, dans l'ordre d'affichage (voir « Déclarer les images ») |
 | `conclusion` | Facultatif : la phrase de fin, affichée seulement si le projet n'a pas d'avis du client (projet d'école) |
 | `accroche`, `extrait` | La carte du projet sur l'accueil : ligne d'accroche et court texte (ses cartouches sont les disciplines) |
-| `logo`, `avis` | Le logo du client (SVG ou PNG dans `src/assets/projets/nom-du-projet/`) et son avis (`citation`, `nom`, `role`, `ordre`) pour la section « Ces entreprises m'ont fait confiance » ; dès que la citation est remplie, l'avis s'affiche aussi dans la galerie de l'étude de cas, à la place de la phrase de fin |
+| `logo`, `avis` | Le logo du client (SVG ou PNG dans `src/assets/projets/nom-du-projet/`) et son avis (`citation`, `nom`, `role`, `ordre`) pour la section « Ces entreprises m'ont fait confiance » ; dès que la citation est remplie, l'avis s'affiche aussi à la fin de l'étude de cas, à la place de la phrase de fin |
 
 Un texte encore inconnu s'écrit `[À COMPLÉTER : …]` : il apparaît en rose sur la page.
 
@@ -174,10 +174,15 @@ galerie:
 - Le texte alternatif (`alt`) décrit ce que montre l'image ; il est obligatoire.
 - La couverture sert aux tuiles de l'accueil et de la page Réalisations, et à l'image de partage sur les réseaux
   (recadrée en 1 200 × 630) : gardez le sujet au centre. Elle n'apparaît pas dans l'étude de cas.
-- La galerie va par lignes de deux images, dans l'ordre de la liste : dans une ligne, les deux images ont la même
-  hauteur et se partagent la largeur selon leurs proportions, sans recadrage. Une image seule en dernière ligne
-  est centrée (720 px de haut au plus) ; sur mobile, une image par ligne. L'avis du client se glisse après
-  la première ligne (à partir de 3 images), sinon après la galerie.
+- L'image 1 ouvre la galerie en pleine largeur, recadrée en 16:9 : choisissez un paysage. Les autres paysages
+  (3:2 ou plus large) prennent aussi toute la largeur, en 16:9.
+- Les autres images qui se suivent s'empilent en mosaïque, façon Pinterest, avec leurs vraies proportions,
+  dans l'ordre de la liste (lu de gauche à droite et de haut en bas) : 2 ou 3 colonnes sur grand écran, selon ce
+  qui donne le bas le plus droit ; 2 sur mobile (une seule si deux laisseraient un grand vide). Pour que le bas de
+  la mosaïque soit droit, les images des colonnes plus courtes sont légèrement recadrées (25 % au plus ; au-delà,
+  on laisse un vide). Une image seule entre deux paysages fait la moitié de la largeur, centrée
+  (`src/lib/galerie.ts`, `src/components/GalerieProjet.astro`).
+- L'avis du client s'affiche sous le texte « Résultat », sinon la phrase de fin.
 - Un GIF animé devient une courte vidéo muette en boucle (ffmpeg, fourni par le paquet ffmpeg-static, à la construction), avec un bouton pause,
   et reste en pause si le visiteur préfère moins d'animations.
 - Les images sont optimisées à la construction : AVIF et WebP, plusieurs largeurs, chargement différé.
