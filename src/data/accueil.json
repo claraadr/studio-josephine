@@ -1,6 +1,11 @@
 {
   "metier": "Graphiste & webdesigner freelance à Angers",
   "titre": "Je conçois des expériences graphiques où esthétique, simplicité et fonctionnalité se rencontrent.",
+  "visuels": [
+    "../../../assets/projets/atelier-berlot/atelier-berlot-packaging-boites-biscuits-sales.webp",
+    "../../../assets/projets/camping-du-futur/publication_camping-du-futur-identité-visuelle.webp",
+    "../../../assets/projets/camping-du-futur/carte-de-visite_camping-du-futur.webp"
+  ],
   "boutonRealisations": "Mes réalisations",
   "boutonContact": "On en parle ?",
   "motsCles": [
@@ -25,7 +30,6 @@
         "obtenez": "Une identité cohérente et facile à reconnaître, prête à être utilisée partout, de votre carte de visite à votre compte Instagram.",
         "prixAvant": "À partir de",
         "prix": "890 €",
-        "prixNote": "",
         "bouton": "Créer mon identité"
       },
       {
@@ -45,9 +49,7 @@
         "titre": "Un lancement produit, un événement à annoncer ?",
         "texte": "Plaquette, flyer, étiquette ou packaging : des supports qui attirent l’œil en rayon comme sur un stand, et qui sortent de chez l’imprimeur exactement comme prévu.",
         "obtenez": "Des supports soignés jusque dans les détails, fidèles à votre identité et prêts à partir chez l’imprimeur.",
-        "prixAvant": "",
         "prix": "Sur devis",
-        "prixNote": "",
         "bouton": "Parler de mon projet"
       }
     ]
