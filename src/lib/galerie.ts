@@ -1,5 +1,5 @@
 /**
- * Galerie des études de cas : images horizontales en pleine largeur, verticales et carrées par lignes de 3 au plus,
+ * Galerie des études de cas : trois formats (paysage 16:9 en pleine largeur, portrait 4:5 et carré par lignes de 3 au plus),
  * et GIF animés convertis en courtes vidéos.
  * L'optimisation d'images d'Astro fige les GIF (première image seulement) : chaque GIF de galerie
  * devient donc, au moment de la construction, une vidéo MP4 muette (ffmpeg), servie dans /videos/.
@@ -19,8 +19,24 @@ export interface ElementGalerie {
   alt: string;
 }
 
-/** Au-delà de ce rapport largeur / hauteur, une image est horizontale et prend toute la largeur. */
-export const SEUIL_HORIZONTALE = 1.2;
+/**
+ * Les trois formats de la galerie. Chaque image prend le format le plus proche de ses proportions
+ * et y est recadrée au centre : paysage en pleine largeur, portraits et carrés par lignes de 2 ou 3.
+ */
+export const FORMATS = {
+  paysage: 16 / 9,
+  portrait: 4 / 5,
+  carre: 1,
+} as const;
+export type Format = keyof typeof FORMATS;
+
+/** Le format le plus proche (en rapport : 1,24 est plus près du carré que du 16:9). */
+export function formatDe(image: ImageMetadata): Format {
+  const r = Math.log(proportions(image));
+  return (Object.keys(FORMATS) as Format[]).reduce((meilleur, f) =>
+    Math.abs(Math.log(FORMATS[f]) - r) < Math.abs(Math.log(FORMATS[meilleur]) - r) ? f : meilleur,
+  );
+}
 
 /**
  * Répartit n images en lignes de « max » images au plus, aussi égales que possible,
@@ -33,20 +49,23 @@ export function repartir(n: number, max: number): number[] {
   return Array.from({ length: nbLignes }, (_, i) => base + (i < reste ? 1 : 0));
 }
 
-export type Bloc<T> = { type: 'horizontale'; element: T } | { type: 'groupe'; elements: T[] };
+export type Bloc<T> = { type: 'paysage'; element: T } | { type: 'groupe'; format: Format; elements: T[] };
 
 /**
- * Découpe la galerie, dans l'ordre du CMS : chaque image horizontale seule, et les images verticales
- * ou carrées qui se suivent, regroupées (elles seront ensuite réparties en lignes).
+ * Découpe la galerie, dans l'ordre du CMS : chaque paysage seul, et les portraits (ou les carrés)
+ * qui se suivent, regroupés (ils seront ensuite répartis en lignes). Une ligne ne mélange jamais
+ * deux formats : toutes ses images ont la même taille.
+ * L'image 1 ouvre toujours la galerie en paysage, quelles que soient ses proportions.
  */
 export function blocs<T extends { image: ImageMetadata }>(elements: T[]): Bloc<T>[] {
   const resultat: Bloc<T>[] = [];
-  for (const el of elements) {
-    if (proportions(el.image) > SEUIL_HORIZONTALE) resultat.push({ type: 'horizontale', element: el });
+  for (const [i, el] of elements.entries()) {
+    const format = i === 0 ? 'paysage' : formatDe(el.image);
+    if (format === 'paysage') resultat.push({ type: 'paysage', element: el });
     else {
       const dernier = resultat.at(-1);
-      if (dernier?.type === 'groupe') dernier.elements.push(el);
-      else resultat.push({ type: 'groupe', elements: [el] });
+      if (dernier?.type === 'groupe' && dernier.format === format) dernier.elements.push(el);
+      else resultat.push({ type: 'groupe', format, elements: [el] });
     }
   }
   return resultat;
