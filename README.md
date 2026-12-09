@@ -28,7 +28,10 @@ Ce qui manque encore est listé dans [`A-COMPLETER.md`](A-COMPLETER.md) et signa
 
 L'accueil reprend la maquette de Clara (Figma), avec ses textes passés au vouvoiement :
 
-- un premier écran centré, avec cinq emplacements de visuels en attendant les images ;
+- un premier écran centré, avec cinq emplacements de visuels autour de la phrase d'accueil, à remplir dans
+  Pages CMS (« Page d'accueil → Premier écran, visuels », dans l'ordre 1 à 5). Les images sont recadrées au
+  centre pour remplir leur emplacement ; un emplacement sans image reste un aplat. Ils ne s'affichent que sur
+  les grands écrans (1 152 px et plus) ;
 - le bandeau défilant bordeaux (avec un bouton pause, obligatoire pour l'accessibilité) ;
 - les trois offres avec leurs prix, dont les boutons ouvrent le contact avec l'objet déjà coché ;
 - « Quelques projets » : les projets marqués `accueil: true`, en cartes de 1 200 px qui s'empilent au
@@ -71,13 +74,13 @@ avec son adresse email ; il n'a pas besoin de compte GitHub.
 | Menu | Ce qu'il modifie | Fichier |
 | --- | --- | --- |
 | **Projets** | Les fiches projets : textes, cartes de l'accueil, avis des clients, logos et images | `src/content/projets/*/index.md` |
-| **Page d'accueil** | Tous les textes de l'accueil, les trois offres et leurs prix (repris sur la page Services) | `src/data/accueil.json` |
+| **Page d'accueil** | Tous les textes de l'accueil, les cinq visuels du premier écran, les trois offres et leurs prix (repris sur la page Services) | `src/data/accueil.json` |
 | **Page Réalisations** | Le surtitre, le titre et l'introduction, les titres des avis et de la bande de contact | `src/data/realisations.json` |
 | **Coordonnées et mentions légales** | Email, LinkedIn, ville, statut, SIRET, adresse, durée de conservation, service de formulaires | `src/data/studio.json` |
 | **Images des projets** | La médiathèque : déposer les images et les logos (un dossier par projet, conseillé) | `src/assets/projets/` |
 
 - Un champ laissé vide affiche « [À COMPLÉTER : …] » en rose sur le site.
-- Dans le texte d'une étude de cas, garder les quatre titres « Contexte », « Objectif », « Processus », « Résultat ».
+- Le texte d'une étude de cas se remplit dans quatre champs : « Contexte », « Objectif », « Processus », « Résultat ».
 - **Save** enregistre et republie. Si une image n'a pas de texte alternatif, ou s'il manque un champ obligatoire,
   la mise en ligne s'arrête (onglet **Actions** sur GitHub, message en français) et le site en ligne ne change pas.
 - La configuration de Pages CMS est dans [`.pages.yml`](.pages.yml). Tout nouveau champ ajouté à la fiche d'un projet

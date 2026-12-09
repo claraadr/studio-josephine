@@ -3,6 +3,8 @@
  * Accueil, d'après la maquette de Clara (Figma, export du 27 novembre 2026).
  * Textes de la maquette passés au vouvoiement, comme le reste du site.
  */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
 import Bandeau from '../components/Bandeau.astro';
 import PileProjets from '../components/PileProjets.astro';
@@ -20,6 +22,38 @@ const projets = (await projetsTries()).filter((p) => p.data.accueil);
 const motsCles = accueil.motsCles;
 const objetContact: Record<string, string> = { branding: 'identite', webdesign: 'site', print: 'imprime' };
 const offres = accueil.offres.liste.map((o) => ({ ...o, objet: objetContact[o.famille] ?? '' }));
+
+// Visuels du premier écran (Pages CMS, « Page d'accueil ») : jusqu'à cinq images, une par emplacement, dans l'ordre.
+// Elles viennent de la médiathèque « Images des projets » ; on les retrouve par leur chemin après « assets/ ».
+const mediatheque = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/projets/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}',
+  { eager: true },
+);
+const parChemin = new Map(
+  Object.entries(mediatheque).map(([chemin, module]) => [chemin.split('assets/')[1].normalize('NFC'), module.default]),
+);
+const visuelsHero: (ImageMetadata | undefined)[] = ((accueil as { visuels?: string[] }).visuels ?? [])
+  .slice(0, 5)
+  .map((chemin) => {
+    const image = parChemin.get(chemin.split('assets/').at(-1)!.normalize('NFC'));
+    if (!image) throw new Error(`Visuel du premier écran introuvable : ${chemin} (JPG, PNG, WebP ou AVIF de « Images des projets »).`);
+    return image;
+  });
+// Taille de chaque emplacement (en vw, sur les écrans d'au moins 1 152 px), comme dans le CSS ci-dessous
+const emplacements = [
+  { largeur: 10.05, hauteur: 12.5 },
+  { largeur: 7.4, hauteur: 12.5 },
+  { largeur: 17.66, hauteur: 20.7 },
+  { largeur: 10.78, hauteur: 13.49 },
+  { largeur: 15.48, hauteur: 22.2 },
+];
+// Largeur d'image utile : une image plus large que l'emplacement est recadrée, il lui faut donc toute sa hauteur
+const largeurUtile = (i: number, image: ImageMetadata) =>
+  Math.max(emplacements[i].largeur, emplacements[i].hauteur * (image.width / image.height));
+const tailles = (image: ImageMetadata) => [
+  ...[240, 360, 480, 720, 960, 1200].filter((l) => l < image.width),
+  Math.min(image.width, 1440),
+];
 
 const adresse = new URL(url('/'), Astro.site).href;
 const donnees = {
@@ -59,11 +93,24 @@ const donnees = {
   <!-- Premier écran -->
   <section class="hero" aria-labelledby="hero-titre">
     <div class="hero__decor" aria-hidden="true">
-      <span class="hero__aplat hero__aplat--1"></span>
-      <span class="hero__aplat hero__aplat--2"></span>
-      <span class="hero__aplat hero__aplat--3"></span>
-      <span class="hero__aplat hero__aplat--4"></span>
-      <span class="hero__aplat hero__aplat--5"></span>
+      {
+        emplacements.map((_, i) => (
+          <span class={`hero__aplat hero__aplat--${i + 1}`}>
+            {visuelsHero[i] && (
+              <Picture
+                src={visuelsHero[i]}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={tailles(visuelsHero[i]!)}
+                sizes={`${largeurUtile(i, visuelsHero[i]!).toFixed(1)}vw`}
+                loading="lazy"
+                decoding="async"
+                class="hero__visuel"
+              />
+            )}
+          </span>
+        ))
+      }
     </div>
     <div class="hero__contenu">
       <p class="hero__metier">{typo(accueil.metier)}</p>
@@ -167,14 +214,24 @@ const donnees = {
     margin-top: 2.25rem;
   }
 
-  /* Emplacements des visuels de projets, en attendant les images */
+  /* Visuels du premier écran (Pages CMS) ; un emplacement sans image reste un aplat */
   .hero__decor {
     display: none;
   }
 
   .hero__aplat {
     position: absolute;
+    overflow: hidden;
     background: color-mix(in srgb, var(--c-bordeaux) 7%, var(--c-lin));
+  }
+
+  /* L'image remplit son emplacement, recadrée au centre */
+  .hero__aplat :global(picture),
+  .hero__aplat :global(.hero__visuel) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   @media (min-width: 72em) {
