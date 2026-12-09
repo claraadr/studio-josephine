@@ -28,20 +28,14 @@ avis:
 # couverture:
 #   image: "../../../assets/projets/camping-du-futur/couverture.jpg"
 #   alt: "Ce que montre l’image, en une phrase"
+
+# Étude de cas : les quatre parties du texte (Markdown)
+contexte: |-
+  [À COMPLÉTER : le contexte du projet]
+objectif: |-
+  [À COMPLÉTER : ce que le camping attendait]
+processus: |-
+  [À COMPLÉTER : la démarche, de la plateforme de marque à la signalétique]
+resultat: |-
+  [À COMPLÉTER : ce qui a été livré]
 ---
-
-## Contexte
-
-[À COMPLÉTER : le contexte du projet]
-
-## Objectif
-
-[À COMPLÉTER : ce que le camping attendait]
-
-## Processus
-
-[À COMPLÉTER : la démarche, de la plateforme de marque à la signalétique]
-
-## Résultat
-
-[À COMPLÉTER : ce qui a été livré]

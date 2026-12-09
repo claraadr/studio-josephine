@@ -1,0 +1,55 @@
+---
+/**
+ * L'avis du client dans la galerie d'une étude de cas (maquette « page projet solo ») :
+ * la citation en gras, puis le nom et la fonction, en italique. Sur fond crème, sans vichy.
+ */
+import { typo } from '../lib/typographie.mjs';
+
+interface Props {
+  citation: string;
+  nom?: string | null;
+  role?: string | null;
+}
+
+const { citation, nom, role } = Astro.props;
+const fonction = role ? role.charAt(0).toLowerCase() + role.slice(1) : '';
+---
+
+<figure class="avis-projet" aria-label={nom ? `Avis de ${nom}` : 'Avis du client'}>
+  <blockquote class="avis-projet__citation">
+    <p>{typo(`«${citation}»`)}</p>
+  </blockquote>
+  {
+    (nom || fonction) && (
+      <figcaption class="avis-projet__auteur">
+        {nom && typo(nom)}
+        {nom && fonction && ', '}
+        {fonction && <em>{typo(fonction)}</em>}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .avis-projet {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    max-inline-size: 46.25rem; /* 740 px */
+    margin: 2rem auto; /* + 24 px d'écart de la galerie = 56 px au-dessus et en dessous */
+    text-align: center;
+  }
+
+  .avis-projet__citation {
+    margin: 0;
+    font-family: var(--font-titres);
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); /* 24 px */
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .avis-projet__auteur {
+    font-size: var(--step--1);
+  }
+</style>

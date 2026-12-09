@@ -1,6 +1,6 @@
 /**
  * Collection des projets : un dossier par projet dans src/content/projets/,
- * avec un fichier index.md (textes + fiche) et ses images à côté.
+ * avec un fichier index.md (fiche, textes de l'étude de cas et galerie) ; les images sont dans src/assets/projets/.
  * Mode d'emploi pour ajouter un projet : README.md, « Ajouter un projet ».
  */
 import { defineCollection } from 'astro:content';
@@ -31,11 +31,14 @@ const projets = defineCollection({
         message: 'Chaque image doit avoir un texte alternatif (alt) qui décrit ce qu’elle montre.',
       });
 
-    // Un groupe d'images : pleine largeur, paire, triptyque ou détail.
-    const bloc = z.object({
-      format: z.enum(['pleine', 'paire', 'triptyque', 'detail']),
-      images: z.array(visuel).min(1),
+    // Un élément de la galerie de l'étude de cas : une image (JPG, PNG, WebP ou GIF) et son texte alternatif.
+    const elementGalerie = z.object({
+      image: image(),
+      alt: z.string().trim().min(1, 'Chaque image de la galerie doit avoir un texte alternatif (alt) qui décrit ce qu’elle montre.'),
     });
+
+    // Une partie du texte de l'étude de cas (Markdown) ; obligatoire, « [À COMPLÉTER : …] » en attendant.
+    const partie = (nom: string) => z.string().trim().min(1, `La partie « ${nom} » de l’étude de cas est vide.`);
 
     return z.object({
       titre: z.string(),
@@ -44,10 +47,10 @@ const projets = defineCollection({
       client: z.string(),
       secteur: z.string(),
       annee: z.preprocess(vide, z.number().int().nullish()), // affichée seulement si elle est connue
-      role: z.string(), // rôle de Clara
+      role: z.string(), // rôle de Clara : n'est plus affiché, sert à la description pour les moteurs de recherche
       // Seule source des cartouches et des filtres : la famille (branding, webdesign, print) s'en déduit
       disciplines: z.array(z.enum(DISCIPLINES)).min(1, 'Choisissez au moins une discipline.'),
-      savoirFaire: z.array(z.string()).nullish(), // ex. Direction artistique, Gestion de projet ; fiche de l'étude de cas
+      savoirFaire: z.array(z.string()).nullish(), // ex. Direction artistique ; « Services » de l'étude de cas, après les disciplines
       couverture: visuel.nullish(),
       ordre: z.number(),
       accueil: z.boolean().default(false), // mis en avant sur l'accueil
@@ -59,7 +62,7 @@ const projets = defineCollection({
       accroche: z.string().nullish(),
       extrait: z.string().nullish(),
 
-      // Avis du client, affiché dans « Ces entreprises m'ont fait confiance »
+      // Avis du client : « Ces entreprises m'ont fait confiance » et galerie de l'étude de cas
       logo: img(), // logo du client (SVG ou PNG), dans src/assets/projets/
       avis: z
         .object({
@@ -69,13 +72,12 @@ const projets = defineCollection({
           ordre: z.number().nullish(),
         })
         .nullish(),
-      images: z
-        .object({
-          ouverture: visuel.nullish(), // sinon : la couverture
-          processus: z.array(bloc).nullish(),
-          resultat: z.array(bloc).nullish(),
-        })
-        .nullish(),
+      // Étude de cas : les quatre parties du texte, puis la galerie, dans l'ordre d'affichage
+      contexte: partie('Contexte'),
+      objectif: partie('Objectif'),
+      processus: partie('Processus'),
+      resultat: partie('Résultat'),
+      galerie: z.array(elementGalerie).nullish(),
     });
   },
 });

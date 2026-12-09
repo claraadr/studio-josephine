@@ -20,22 +20,16 @@ conclusion: "Des premiers wireframes aux maquettes finales, jusqu’aux tests ut
 # couverture:
 #   image: "../../../assets/projets/basile/couverture.jpg"
 #   alt: "Ce que montre l’image, en une phrase"
+
+# Étude de cas : les quatre parties du texte (Markdown)
+contexte: |-
+  Basile est une startup fictive imaginée dans le cadre de mon projet de fin d’études, développé en équipe de cinq profils complémentaires : développement, marketing, data et design.
+objectif: |-
+  L’objectif était de concevoir une entreprise de A à Z, en partant d’une problématique réelle identifiée sur le terrain jusqu’à la création d’une solution numérique concrète.
+
+  Le projet ? Une plateforme mettant en relation les maraîchers disposant d’invendus avec les professionnels de la restauration, afin de revaloriser ces produits tout en facilitant l’accès à une alimentation locale et responsable.
+processus: |-
+  En tant que cheffe de projet en binôme et designer UX/UI, j’ai piloté la création de l’identité visuelle et la conception de l’expérience digitale. J’ai imaginé un univers graphique frais et accessible, du logo à la palette colorée, puis structuré les parcours des deux types d’utilisateurs à travers l’architecture du site, les user flows et la conception des interfaces.
+resultat: |-
+  J’ai également conçu un UI kit pour assurer la cohérence de la plateforme et faciliter son développement avec l’équipe technique.
 ---
-
-## Contexte
-
-Basile est une startup fictive imaginée dans le cadre de mon projet de fin d’études, développé en équipe de cinq profils complémentaires : développement, marketing, data et design.
-
-## Objectif
-
-L’objectif était de concevoir une entreprise de A à Z, en partant d’une problématique réelle identifiée sur le terrain jusqu’à la création d’une solution numérique concrète.
-
-Le projet ? Une plateforme mettant en relation les maraîchers disposant d’invendus avec les professionnels de la restauration, afin de revaloriser ces produits tout en facilitant l’accès à une alimentation locale et responsable.
-
-## Processus
-
-En tant que cheffe de projet en binôme et designer UX/UI, j’ai piloté la création de l’identité visuelle et la conception de l’expérience digitale. J’ai imaginé un univers graphique frais et accessible, du logo à la palette colorée, puis structuré les parcours des deux types d’utilisateurs à travers l’architecture du site, les user flows et la conception des interfaces.
-
-## Résultat
-
-J’ai également conçu un UI kit pour assurer la cohérence de la plateforme et faciliter son développement avec l’équipe technique.

@@ -30,22 +30,16 @@ avis:
 # couverture:
 #   image: "../../../assets/projets/ehop/couverture.jpg"
 #   alt: "Ce que montre l’image, en une phrase"
+
+# Étude de cas : les quatre parties du texte (Markdown)
+contexte: |-
+  Althode est un fabricant français d’accessoires du quotidien pour la salle de bain, engagé dans une démarche de réduction du plastique.
+objectif: |-
+  Après le développement de sa marque Apimani, distribuée en ligne et dans les commerces spécialisés, l’entreprise souhaitait s’implanter en grande distribution.
+processus: |-
+  Pour répondre aux codes de ce nouveau marché, j’ai conçu Ehop!, une marque entièrement nouvelle, pensée pour se démarquer en rayon tout en valorisant ses engagements : fabrication française, transparence et consommation plus responsable.
+resultat: |-
+  J’ai imaginé une identité visuelle complète : un univers graphique joyeux, accessible et facilement identifiable, conçu pour vivre sur tous les supports.
+
+  Déclinée sur l’ensemble des points de contact de la marque : packagings, supports de communication, et un site vitrine reprenant les codes graphiques de l’univers Ehop! afin d’offrir une expérience cohérente du rayon jusqu’au digital.
 ---
-
-## Contexte
-
-Althode est un fabricant français d’accessoires du quotidien pour la salle de bain, engagé dans une démarche de réduction du plastique.
-
-## Objectif
-
-Après le développement de sa marque Apimani, distribuée en ligne et dans les commerces spécialisés, l’entreprise souhaitait s’implanter en grande distribution.
-
-## Processus
-
-Pour répondre aux codes de ce nouveau marché, j’ai conçu Ehop!, une marque entièrement nouvelle, pensée pour se démarquer en rayon tout en valorisant ses engagements : fabrication française, transparence et consommation plus responsable.
-
-## Résultat
-
-J’ai imaginé une identité visuelle complète : un univers graphique joyeux, accessible et facilement identifiable, conçu pour vivre sur tous les supports.
-
-Déclinée sur l’ensemble des points de contact de la marque : packagings, supports de communication, et un site vitrine reprenant les codes graphiques de l’univers Ehop! afin d’offrir une expérience cohérente du rayon jusqu’au digital.

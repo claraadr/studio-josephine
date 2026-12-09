@@ -15,7 +15,8 @@
     "check:typo": "node scripts/check-typo.mjs"
   },
   "dependencies": {
-    "astro": "7.4.11"
+    "astro": "7.4.11",
+    "marked": "^15.0.12"
   },
   "devDependencies": {
     "axe-core": "4.14.0",
