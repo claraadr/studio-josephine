@@ -14,7 +14,7 @@ disciplines:
 savoirFaire:
   - Direction artistique
   - Graphisme
-ordre: 1
+ordre: 3
 accueil: true
 contexte: >-
   Althode est un fabricant français d’accessoires du quotidien pour la salle de
