@@ -3,10 +3,12 @@
  * Accueil, d'après la maquette de Clara (Figma, export du 27 novembre 2026).
  * Textes de la maquette passés au vouvoiement, comme le reste du site.
  */
-import { Picture } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
 import Bandeau from '../components/Bandeau.astro';
+import Cartouche from '../components/Cartouche.astro';
+import vichy from '../assets/textures/vichy.jpg';
 import PileProjets from '../components/PileProjets.astro';
 import CarrouselAvis from '../components/CarrouselAvis.astro';
 import BandeContact from '../components/BandeContact.astro';
@@ -23,7 +25,7 @@ const motsCles = accueil.motsCles;
 const objetContact: Record<string, string> = { branding: 'identite', webdesign: 'site', print: 'imprime' };
 const offres = accueil.offres.liste.map((o) => ({ ...o, objet: objetContact[o.famille] ?? '' }));
 
-// Visuels du premier écran (Pages CMS, « Page d'accueil ») : jusqu'à cinq images, une par emplacement, dans l'ordre.
+// Visuels du premier écran (Pages CMS, « Page d'accueil ») : jusqu'à cinq images, empilées ; la 1re est sur le dessus.
 // Elles viennent de la médiathèque « Images des projets » ; on les retrouve par leur chemin après « assets/ ».
 const mediatheque = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/projets/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}',
@@ -39,17 +41,26 @@ const visuelsHero: (ImageMetadata | undefined)[] = ((accueil as { visuels?: stri
     if (!image) throw new Error(`Visuel du premier écran introuvable : ${chemin} (JPG, PNG, WebP ou AVIF de « Images des projets »).`);
     return image;
   });
-// Taille de chaque emplacement (en vw, sur les écrans d'au moins 1 152 px), comme dans le CSS ci-dessous
-const emplacements = [
-  { largeur: 10.05, hauteur: 12.5 },
-  { largeur: 7.4, hauteur: 12.5 },
-  { largeur: 17.66, hauteur: 20.7 },
-  { largeur: 10.78, hauteur: 13.49 },
-  { largeur: 15.48, hauteur: 22.2 },
+// Pile du premier écran (grand écran) : cartes au format 4:5, de 23,4vw de large. Pour chaque carte, de celle
+// du dessous à celle du dessus : décalage (vw) et rotation (degrés). Au survol, la pile s'ouvre un peu.
+const CARTE = { largeur: 23.4, hauteur: 29.25 };
+const reglages = [
+  { x: -2.2, y: 1, r: -8 },
+  { x: 2.4, y: -0.8, r: 8.5 },
+  { x: -1.4, y: -1.3, r: 4 },
+  { x: 1.6, y: 1.2, r: -4.5 },
+  { x: 0, y: 0, r: -2.5 },
 ];
-// Largeur d'image utile : une image plus large que l'emplacement est recadrée, il lui faut donc toute sa hauteur
-const largeurUtile = (i: number, image: ImageMetadata) =>
-  Math.max(emplacements[i].largeur, emplacements[i].hauteur * (image.width / image.height));
+const pile = reglages.map((reglage, rang) => ({ ...reglage, rang, image: visuelsHero[reglages.length - 1 - rang] }));
+// Largeur d'image utile : une image plus large que la carte est recadrée, il lui faut donc toute sa hauteur
+const largeurUtile = (image: ImageMetadata) => Math.max(CARTE.largeur, CARTE.hauteur * (image.width / image.height));
+// Les trois cartouches posés sur la pile (position par rapport à la carte du dessus, en vw), qui flottent doucement
+const cartouches = [
+  { famille: 'print', texte: 'Packaging', x: -3.3, y: -1.5, r: 4, duree: 3.4 },
+  { famille: 'webdesign', texte: 'Webdesign', x: 22.3, y: 13.75, r: -8, duree: 4.2 },
+  { famille: 'branding', texte: 'Branding', x: -5.6, y: 27.9, r: 17, duree: 3.8 },
+] as const;
+const texture = await getImage({ src: vichy, format: 'webp', width: 736, quality: 70 });
 const tailles = (image: ImageMetadata) => [
   ...[240, 360, 480, 720, 960, 1200].filter((l) => l < image.width),
   Math.min(image.width, 1440),
@@ -93,25 +104,41 @@ const donnees = {
   <!-- Premier écran : sur grand écran, le bandeau arrive en bas de l'écran -->
   <div class="premier-ecran">
     <section class="hero" aria-labelledby="hero-titre">
-      <div class="hero__decor" aria-hidden="true">
-        {
-          emplacements.map((_, i) => (
-            <span class={`hero__aplat hero__aplat--${i + 1}`}>
-              {visuelsHero[i] && (
-                <Picture
-                  src={visuelsHero[i]}
-                  alt=""
-                  formats={['avif', 'webp']}
-                  widths={tailles(visuelsHero[i]!)}
-                  sizes={`${largeurUtile(i, visuelsHero[i]!).toFixed(1)}vw`}
-                  loading="lazy"
-                  decoding="async"
-                  class="hero__visuel"
-                />
-              )}
-            </span>
-          ))
-        }
+      <!-- Grand écran : pile des visuels sur fond de vichy, et trois cartouches qui flottent -->
+      <div class="hero__decor" aria-hidden="true" style={`--vichy: url('${texture.src}')`}>
+        <div class="hero__pile">
+          {
+            pile.map((carte) => (
+              <span
+                class="hero__carte"
+                style={`--x: ${carte.x}vw; --y: ${carte.y}vw; --r: ${carte.r}deg; --rang: ${carte.rang}`}
+              >
+                {carte.image && (
+                  <Picture
+                    src={carte.image}
+                    alt=""
+                    formats={['avif', 'webp']}
+                    widths={tailles(carte.image)}
+                    sizes={`${largeurUtile(carte.image).toFixed(1)}vw`}
+                    loading="lazy"
+                    decoding="async"
+                    class="hero__visuel"
+                  />
+                )}
+              </span>
+            ))
+          }
+          {
+            cartouches.map((c, i) => (
+              <span
+                class="hero__cartouche"
+                style={`--x: ${c.x}vw; --y: ${c.y}vw; --r: ${c.r}deg; --duree: ${c.duree}s; --rang: ${i}`}
+              >
+                <Cartouche famille={c.famille}>{c.texte}</Cartouche>
+              </span>
+            ))
+          }
+        </div>
       </div>
       <div class="hero__contenu">
         <p class="hero__metier">{typo(accueil.metier)}</p>
@@ -121,9 +148,20 @@ const donnees = {
           <a class="bouton bouton--contour" href={url('/contact/')}>{typo(accueil.boutonContact)}</a>
         </div>
       </div>
+      <!-- Les animations attendent que les visuels soient prêts (1,5 s au plus) ; sans JavaScript, la pile est déjà en place -->
+      <script is:inline>
+        (() => {
+          const hero = document.currentScript.closest('.hero');
+          if (!matchMedia('(min-width: 72em) and (prefers-reduced-motion: no-preference)').matches) return;
+          hero.dataset.animation = 'attente';
+          const lancer = () => requestAnimationFrame(() => (hero.dataset.animation = 'lancee'));
+          const images = [...hero.querySelectorAll('.hero__carte img')].map((img) => img.decode().catch(() => {}));
+          Promise.race([Promise.all(images), new Promise((fin) => setTimeout(fin, 1500))]).then(lancer);
+        })();
+      </script>
     </section>
 
-    <Bandeau mots={motsCles} variante="plein" label="Mes savoir-faire" />
+    <Bandeau mots={motsCles} variante="plein" label="Mes savoir-faire" pause="animations" />
   </div>
 
   <!-- Ce que je peux faire pour vous -->
@@ -216,25 +254,9 @@ const donnees = {
     margin-top: 2.25rem;
   }
 
-  /* Visuels du premier écran (Pages CMS) ; un emplacement sans image reste un aplat */
+  /* Pile des visuels (Pages CMS) : seulement sur grand écran */
   .hero__decor {
     display: none;
-  }
-
-  .hero__aplat {
-    position: absolute;
-    overflow: hidden;
-    border-radius: 1rem; /* comme les tuiles des réalisations */
-    background: color-mix(in srgb, var(--c-bordeaux) 7%, var(--c-lin));
-  }
-
-  /* L'image remplit son emplacement, recadrée au centre */
-  .hero__aplat :global(picture),
-  .hero__aplat :global(.hero__visuel) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 
   @media (min-width: 72em) {
@@ -247,10 +269,21 @@ const donnees = {
       min-height: min(calc(100svh - var(--entete)), 60vw);
     }
 
-    /* 37vw au moins : la hauteur des visuels, qui suivent la largeur de l'écran */
+    /* 37vw au moins : la pile, qui suit la largeur de l'écran. Texte calé à gauche (maquette : 156 px sur 1512) */
     .hero {
       flex: 1;
       min-height: 37vw;
+      justify-items: start;
+      padding-inline-start: 10.3vw;
+      text-align: start;
+    }
+
+    .hero__contenu {
+      justify-items: start;
+    }
+
+    .hero__actions {
+      justify-content: flex-start;
     }
 
     .hero__decor {
@@ -260,48 +293,131 @@ const donnees = {
       pointer-events: none;
     }
 
-    /* Décalé à gauche de la maquette (17,8vw) pour ne pas toucher le titre */
-    /* Hauteurs en % du premier écran (maquette : 35,7vw de haut) : les visuels s'écartent avec lui */
-    .hero__aplat--1 {
-      left: 14.8vw;
-      top: 0.9%;
-      width: 10.05vw;
-      height: 12.5vw;
+    /* Bande de vichy à droite, sur toute la hauteur : la texture des avis, à l'échelle de la maquette */
+    .hero__decor::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 0 74.4vw;
+      background: var(--c-lin) var(--vichy) repeat left top / 35.1vw auto;
     }
 
-    /* Les visuels qui touchent un bord gardent ce côté droit : ils semblent continuer au-delà */
-    .hero__aplat--2 {
-      left: 0;
-      border-start-start-radius: 0;
-      border-end-start-radius: 0;
-      top: 25.4%;
-      width: 7.4vw;
-      height: 12.5vw;
+    /* Carte du dessus : 23,4vw de large au format 4:5, centrée à 78,2vw, un peu au-dessus du milieu */
+    .hero__pile {
+      --sortie: cubic-bezier(0.22, 1, 0.36, 1); /* comme les tuiles : démarre vite, ralentit à la fin */
+      position: absolute;
+      left: 66.5vw;
+      top: calc(48% - 14.625vw);
+      width: 23.4vw;
+      aspect-ratio: 4 / 5;
+      pointer-events: auto;
     }
 
-    .hero__aplat--3 {
-      left: 3.9vw;
-      bottom: 0;
-      border-end-start-radius: 0;
-      border-end-end-radius: 0;
-      width: 17.66vw;
-      height: 20.7vw;
+    /* Chaque carte a son décalage et sa rotation (index.astro, « reglages ») ; sans image, elle reste un aplat */
+    .hero__carte {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 1rem; /* comme les tuiles des réalisations */
+      background: color-mix(in srgb, var(--c-bordeaux) 7%, var(--c-lin));
+      box-shadow: 0 0.75rem 2rem -1rem rgb(30 4 12 / 0.45); /* l'ombre des cartes projets, vers le bas */
+      translate: var(--x) var(--y);
+      rotate: var(--r);
+      transition:
+        translate 0.6s var(--sortie),
+        rotate 0.6s var(--sortie);
     }
 
-    .hero__aplat--4 {
-      left: 72.35vw;
-      top: 60.8%;
-      width: 10.78vw;
-      height: 13.49vw;
+    /* L'image remplit sa carte, recadrée au centre */
+    .hero__carte :global(picture),
+    .hero__carte :global(.hero__visuel) {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
-    .hero__aplat--5 {
-      right: 0;
-      border-start-end-radius: 0;
-      border-end-end-radius: 0;
-      top: 9.6%;
-      width: 15.48vw;
-      height: 22.2vw;
+    /* Au survol, la pile s'ouvre un peu */
+    @media (hover: hover) and (pointer: fine) {
+      .hero__pile:hover .hero__carte {
+        translate: calc(var(--x) * 1.7) calc(var(--y) * 1.7);
+        rotate: calc(var(--r) * 1.4);
+      }
+    }
+
+    /* Cartouches posés sur la pile, par-dessus les cartes */
+    .hero__cartouche {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      rotate: var(--r);
+      white-space: nowrap;
+    }
+
+    /* Taille de la maquette (14 px sur 1512) ; ils grandissent avec la pile sur les très grands écrans */
+    .hero__cartouche :global(.cartouche) {
+      font-size: max(0.875rem, 0.926vw);
+    }
+  }
+
+  /* Animations : seulement si le visiteur ne demande pas moins de mouvement, et une fois les visuels prêts (script du premier écran) */
+  @media (min-width: 72em) and (prefers-reduced-motion: no-preference) {
+    .hero[data-animation='attente'] .hero__pile {
+      opacity: 0;
+    }
+
+    /* 1. La pile monte, bien droite, puis s'ouvre en éventail, de la carte du dessous à celle du dessus */
+    .hero[data-animation='lancee'] .hero__pile {
+      animation: pile-arrivee 0.7s var(--sortie) backwards;
+    }
+
+    .hero[data-animation='lancee'] .hero__carte {
+      animation: carte-eventail 0.9s var(--sortie) calc(0.3s + var(--rang) * 70ms) backwards;
+    }
+
+    /* 2. Les cartouches se posent un par un, puis flottent doucement, chacun à son rythme */
+    .hero[data-animation='lancee'] .hero__cartouche {
+      --depart: calc(0.9s + var(--rang) * 0.12s);
+      animation:
+        cartouche-arrivee 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) var(--depart) backwards,
+        cartouche-flotte var(--duree) ease-in-out var(--depart) infinite alternate both;
+    }
+
+    /* Le bouton pause du bandeau arrête aussi les cartouches */
+    .premier-ecran:has(.bandeau[data-pause='true']) .hero__cartouche {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes pile-arrivee {
+    from {
+      opacity: 0;
+      translate: 0 2.5rem;
+    }
+  }
+
+  @keyframes carte-eventail {
+    from {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+  }
+
+  @keyframes cartouche-arrivee {
+    from {
+      opacity: 0;
+      scale: 0.85;
+    }
+  }
+
+  @keyframes cartouche-flotte {
+    from {
+      translate: 0 0;
+      rotate: calc(var(--r) - 1.2deg);
+    }
+
+    to {
+      translate: 0 -0.45rem;
+      rotate: calc(var(--r) + 1.2deg);
     }
   }
 
