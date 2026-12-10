@@ -90,39 +90,41 @@ const donnees = {
   description="Clara Audureau, graphiste et webdesigner freelance à Angers : identité de marque, site internet et supports imprimés pour les indépendants, commerçants et petites entreprises."
   donneesStructurees={donnees}
 >
-  <!-- Premier écran -->
-  <section class="hero" aria-labelledby="hero-titre">
-    <div class="hero__decor" aria-hidden="true">
-      {
-        emplacements.map((_, i) => (
-          <span class={`hero__aplat hero__aplat--${i + 1}`}>
-            {visuelsHero[i] && (
-              <Picture
-                src={visuelsHero[i]}
-                alt=""
-                formats={['avif', 'webp']}
-                widths={tailles(visuelsHero[i]!)}
-                sizes={`${largeurUtile(i, visuelsHero[i]!).toFixed(1)}vw`}
-                loading="lazy"
-                decoding="async"
-                class="hero__visuel"
-              />
-            )}
-          </span>
-        ))
-      }
-    </div>
-    <div class="hero__contenu">
-      <p class="hero__metier">{typo(accueil.metier)}</p>
-      <h1 id="hero-titre">{typo(accueil.titre)}</h1>
-      <div class="hero__actions">
-        <a class="bouton bouton--anis" href={url('/projets/')}>{typo(accueil.boutonRealisations)}</a>
-        <a class="bouton bouton--contour" href={url('/contact/')}>{typo(accueil.boutonContact)}</a>
+  <!-- Premier écran : sur grand écran, le bandeau arrive en bas de l'écran -->
+  <div class="premier-ecran">
+    <section class="hero" aria-labelledby="hero-titre">
+      <div class="hero__decor" aria-hidden="true">
+        {
+          emplacements.map((_, i) => (
+            <span class={`hero__aplat hero__aplat--${i + 1}`}>
+              {visuelsHero[i] && (
+                <Picture
+                  src={visuelsHero[i]}
+                  alt=""
+                  formats={['avif', 'webp']}
+                  widths={tailles(visuelsHero[i]!)}
+                  sizes={`${largeurUtile(i, visuelsHero[i]!).toFixed(1)}vw`}
+                  loading="lazy"
+                  decoding="async"
+                  class="hero__visuel"
+                />
+              )}
+            </span>
+          ))
+        }
       </div>
-    </div>
-  </section>
+      <div class="hero__contenu">
+        <p class="hero__metier">{typo(accueil.metier)}</p>
+        <h1 id="hero-titre">{typo(accueil.titre)}</h1>
+        <div class="hero__actions">
+          <a class="bouton bouton--anis" href={url('/projets/')}>{typo(accueil.boutonRealisations)}</a>
+          <a class="bouton bouton--contour" href={url('/contact/')}>{typo(accueil.boutonContact)}</a>
+        </div>
+      </div>
+    </section>
 
-  <Bandeau mots={motsCles} variante="plein" label="Mes savoir-faire" />
+    <Bandeau mots={motsCles} variante="plein" label="Mes savoir-faire" />
+  </div>
 
   <!-- Ce que je peux faire pour vous -->
   <section class="offres" aria-labelledby="offres-titre">
@@ -236,6 +238,21 @@ const donnees = {
   }
 
   @media (min-width: 72em) {
+    /* Premier écran et bandeau remplissent l'écran, sous l'en-tête (EnTete.astro : marge haute + environ 4rem, un peu plus pour ne pas déborder) ;
+       au plus 60vw de haut sur les fenêtres très hautes */
+    .premier-ecran {
+      --entete: calc(clamp(1.25rem, 0.6rem + 2.3vw, 3rem) + 4.15rem);
+      display: flex;
+      flex-direction: column;
+      min-height: min(calc(100svh - var(--entete)), 60vw);
+    }
+
+    /* 37vw au moins : la hauteur des visuels, qui suivent la largeur de l'écran */
+    .hero {
+      flex: 1;
+      min-height: 37vw;
+    }
+
     .hero__decor {
       display: block;
       position: absolute;
@@ -244,9 +261,10 @@ const donnees = {
     }
 
     /* Décalé à gauche de la maquette (17,8vw) pour ne pas toucher le titre */
+    /* Hauteurs en % du premier écran (maquette : 35,7vw de haut) : les visuels s'écartent avec lui */
     .hero__aplat--1 {
       left: 14.8vw;
-      top: 0.33vw;
+      top: 0.9%;
       width: 10.05vw;
       height: 12.5vw;
     }
@@ -256,7 +274,7 @@ const donnees = {
       left: 0;
       border-start-start-radius: 0;
       border-end-start-radius: 0;
-      top: 9.06vw;
+      top: 25.4%;
       width: 7.4vw;
       height: 12.5vw;
     }
@@ -272,7 +290,7 @@ const donnees = {
 
     .hero__aplat--4 {
       left: 72.35vw;
-      top: 21.7vw;
+      top: 60.8%;
       width: 10.78vw;
       height: 13.49vw;
     }
@@ -281,7 +299,7 @@ const donnees = {
       right: 0;
       border-start-end-radius: 0;
       border-end-end-radius: 0;
-      top: 3.44vw;
+      top: 9.6%;
       width: 15.48vw;
       height: 22.2vw;
     }

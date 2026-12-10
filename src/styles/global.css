@@ -486,10 +486,10 @@ code {
 
 .bandeau--plein .bandeau__liste li {
   gap: 0.55em;
-  padding-block: clamp(1.25rem, 0.9rem + 1.3vw, 2.3rem);
+  padding-block: clamp(0.95rem, 0.675rem + 0.975vw, 1.725rem); /* 3/4 de la maquette, comme le texte */
   padding-left: 0.55em;
   font-family: var(--font-texte);
-  font-size: clamp(1.125rem, 0.8rem + 1.1vw, 1.6875rem);
+  font-size: clamp(1rem, 0.6rem + 0.825vw, 1.265rem); /* 3/4 de la maquette (27 → 20 px), 16 px au moins */
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -505,8 +505,8 @@ code {
 
 .bandeau--plein .bandeau__pause {
   order: 2;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2rem;
+  height: 2rem;
   margin-inline: var(--space-xs) var(--space-s);
   border-color: rgb(243 238 230 / 0.55);
   background: var(--c-bordeaux);
