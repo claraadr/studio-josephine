@@ -224,7 +224,7 @@ content:
         required: true
       - name: visuels
         label: "Premier écran, visuels"
-        description: "Jusqu'à 5 images autour de la phrase d'accueil, dans cet ordre : 1 en haut à gauche (vertical 4:5) ; 2 bord gauche (vertical étroit 3:5) ; 3 en bas à gauche, le plus grand (presque carré 6:7) ; 4 à droite sous le titre (vertical 4:5) ; 5 bord droit (vertical 7:10). Recadrées au centre ; un emplacement sans image reste un aplat. Affichées sur les grands écrans seulement (1 152 px et plus)."
+        description: "Jusqu'à 5 images, empilées à droite de la phrase d'accueil : la 1re est sur le dessus de la pile, la 5e tout en dessous. Format vertical 4:5 conseillé ; les autres formats sont recadrés au centre. Une carte sans image reste un aplat. Affichées sur les grands écrans seulement (1 152 px et plus)."
         type: image
         list:
           max: 5

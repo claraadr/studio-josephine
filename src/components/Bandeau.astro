@@ -5,19 +5,33 @@
  * - S'arrête et passe sur plusieurs lignes si le visiteur demande moins d'animations.
  * - La copie qui sert à boucler est masquée aux lecteurs d'écran.
  * - Sans JavaScript, le bouton reste caché et le bandeau défile ; prefers-reduced-motion l'arrête.
+ * - pause="animations" : le bouton arrête aussi les autres animations autour (premier écran de l'accueil),
+ *   son libellé le dit.
  */
 interface Props {
   mots: string[];
   label?: string;
   /** « plein » : bande bordeaux et capitales lin (maquette de l'accueil). */
   variante?: 'filet' | 'plein';
+  /** Ce que le bouton pause arrête, pour son libellé : le bandeau seul, ou toutes les animations autour. */
+  pause?: 'bandeau' | 'animations';
 }
-const { mots, label = 'Savoir-faire', variante = 'filet' } = Astro.props;
+const { mots, label = 'Savoir-faire', variante = 'filet', pause = 'bandeau' } = Astro.props;
+const libelles = {
+  bandeau: ['Mettre le bandeau en pause', 'Relancer le bandeau'],
+  animations: ['Mettre les animations en pause', 'Relancer les animations'],
+}[pause];
 ---
 
 <section class:list={['bandeau', { 'bandeau--plein fond-fonce': variante === 'plein' }]} aria-label={label} data-pause="false">
-  <button class="bandeau__pause" type="button" hidden>
-    <span class="visually-hidden">Mettre le bandeau en pause</span>
+  <button
+    class="bandeau__pause"
+    type="button"
+    data-libelle-pause={libelles[0]}
+    data-libelle-lecture={libelles[1]}
+    hidden
+  >
+    <span class="visually-hidden">{libelles[0]}</span>
     <svg class="icone-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
       <path d="M4.6 2.4c.9-.1 1.6 0 2.2.1l.1 11.1c-.7.2-1.4.2-2.3.1zM9.2 2.5c.8-.1 1.5-.1 2.2 0l-.1 11c-.7.2-1.4.2-2.2.1z" fill="currentColor"></path>
     </svg>
@@ -48,7 +62,7 @@ const { mots, label = 'Savoir-faire', variante = 'filet' } = Astro.props;
     bouton.addEventListener('click', () => {
       const enPause = bandeau.dataset.pause !== 'true';
       bandeau.dataset.pause = String(enPause);
-      if (libelle) libelle.textContent = enPause ? 'Relancer le bandeau' : 'Mettre le bandeau en pause';
+      if (libelle) libelle.textContent = (enPause ? bouton.dataset.libelleLecture : bouton.dataset.libellePause) ?? '';
       pause?.toggleAttribute('hidden', enPause);
       lecture?.toggleAttribute('hidden', !enPause);
     });

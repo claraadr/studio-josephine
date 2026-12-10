@@ -28,10 +28,15 @@ Ce qui manque encore est listé dans [`A-COMPLETER.md`](A-COMPLETER.md) et signa
 
 L'accueil reprend la maquette de Clara (Figma), avec ses textes passés au vouvoiement :
 
-- un premier écran centré, avec cinq emplacements de visuels autour de la phrase d'accueil, à remplir dans
-  Pages CMS (« Page d'accueil → Premier écran, visuels », dans l'ordre 1 à 5). Les images sont recadrées au
-  centre pour remplir leur emplacement ; un emplacement sans image reste un aplat. Ils ne s'affichent que sur
-  les grands écrans (1 152 px et plus) ;
+- un premier écran (maquette « accueil V2 ») : sur les grands écrans (1 152 px et plus), la phrase d'accueil à
+  gauche et, à droite sur une bande de vichy, une pile de cinq visuels au format 4:5, à choisir dans Pages CMS
+  (« Page d'accueil → Premier écran, visuels » : la 1re image est sur le dessus). Les images sont recadrées au
+  centre ; une carte sans image reste un aplat. Trois cartouches (Packaging, Webdesign, Branding) sont posés sur
+  la pile. Sur les écrans plus petits, le texte reste seul, centré ;
+- l'animation du premier écran (`src/pages/index.astro`) : la pile monte puis s'ouvre en éventail, les
+  cartouches se posent puis flottent doucement. Elle attend que les images soient prêtes (1,5 s au plus), ne se
+  joue pas si le visiteur demande moins d'animations, et le bouton pause du bandeau arrête aussi les
+  cartouches. Sans JavaScript, tout est déjà en place ;
 - le bandeau défilant bordeaux (avec un bouton pause, obligatoire pour l'accessibilité) ;
 - les trois offres avec leurs prix, dont les boutons ouvrent le contact avec l'objet déjà coché ;
 - « Quelques projets » : les projets marqués `accueil: true`, en cartes de 1 200 px qui s'empilent au
@@ -74,7 +79,7 @@ avec son adresse email ; il n'a pas besoin de compte GitHub.
 | Menu | Ce qu'il modifie | Fichier |
 | --- | --- | --- |
 | **Projets** | Les fiches projets : textes, cartes de l'accueil, avis des clients, logos et images | `src/content/projets/*/index.md` |
-| **Page d'accueil** | Tous les textes de l'accueil, les cinq visuels du premier écran, les trois offres et leurs prix (repris sur la page Services) | `src/data/accueil.json` |
+| **Page d'accueil** | Tous les textes de l'accueil, les cinq visuels de la pile du premier écran, les trois offres et leurs prix (repris sur la page Services) | `src/data/accueil.json` |
 | **Page Réalisations** | Le surtitre, le titre et l'introduction, les titres des avis et de la bande de contact | `src/data/realisations.json` |
 | **Coordonnées et mentions légales** | Email, LinkedIn, ville, statut, SIRET, adresse, durée de conservation, service de formulaires | `src/data/studio.json` |
 | **Images des projets** | La médiathèque : déposer les images et les logos (un dossier par projet, conseillé) | `src/assets/projets/` |
