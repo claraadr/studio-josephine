@@ -42,7 +42,7 @@ const visuelsHero: (ImageMetadata | undefined)[] = ((accueil as { visuels?: stri
     return image;
   });
 // Pile du premier écran (grand écran) : cartes au format 4:5, de 23,4vw de large. Pour chaque carte, de celle
-// du dessous à celle du dessus : décalage (vw) et rotation (degrés). Au survol, la pile s'ouvre un peu.
+// du dessous à celle du dessus : décalage (vw) et rotation (degrés).
 const CARTE = { largeur: 23.4, hauteur: 29.25 };
 const reglages = [
   { x: -2.2, y: 1, r: -8 },
@@ -309,7 +309,6 @@ const donnees = {
       top: calc(48% - 14.625vw);
       width: 23.4vw;
       aspect-ratio: 4 / 5;
-      pointer-events: auto;
     }
 
     /* Chaque carte a son décalage et sa rotation (index.astro, « reglages ») ; sans image, elle reste un aplat */
@@ -322,9 +321,6 @@ const donnees = {
       box-shadow: 0 0.75rem 2rem -1rem rgb(30 4 12 / 0.45); /* l'ombre des cartes projets, vers le bas */
       translate: var(--x) var(--y);
       rotate: var(--r);
-      transition:
-        translate 0.6s var(--sortie),
-        rotate 0.6s var(--sortie);
     }
 
     /* L'image remplit sa carte, recadrée au centre */
@@ -334,14 +330,6 @@ const donnees = {
       width: 100%;
       height: 100%;
       object-fit: cover;
-    }
-
-    /* Au survol, la pile s'ouvre un peu */
-    @media (hover: hover) and (pointer: fine) {
-      .hero__pile:hover .hero__carte {
-        translate: calc(var(--x) * 1.7) calc(var(--y) * 1.7);
-        rotate: calc(var(--r) * 1.4);
-      }
     }
 
     /* Cartouches posés sur la pile, par-dessus les cartes */

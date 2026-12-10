@@ -34,9 +34,9 @@ L'accueil reprend la maquette de Clara (Figma), avec ses textes passés au vouvo
   centre ; une carte sans image reste un aplat. Trois cartouches (Packaging, Webdesign, Branding) sont posés sur
   la pile. Sur les écrans plus petits, le texte reste seul, centré ;
 - l'animation du premier écran (`src/pages/index.astro`) : la pile monte puis s'ouvre en éventail, les
-  cartouches se posent puis flottent doucement ; la pile s'ouvre un peu au survol. Elle attend que les images
-  soient prêtes (1,5 s au plus), ne se joue pas si le visiteur demande moins d'animations, et le bouton pause
-  du bandeau arrête aussi les cartouches. Sans JavaScript, tout est déjà en place ;
+  cartouches se posent puis flottent doucement. Elle attend que les images soient prêtes (1,5 s au plus), ne se
+  joue pas si le visiteur demande moins d'animations, et le bouton pause du bandeau arrête aussi les
+  cartouches. Sans JavaScript, tout est déjà en place ;
 - le bandeau défilant bordeaux (avec un bouton pause, obligatoire pour l'accessibilité) ;
 - les trois offres avec leurs prix, dont les boutons ouvrent le contact avec l'objet déjà coché ;
 - « Quelques projets » : les projets marqués `accueil: true`, en cartes de 1 200 px qui s'empilent au
