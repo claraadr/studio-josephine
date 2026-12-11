@@ -1,369 +1,360 @@
 ---
+/**
+ * Services, d'après la maquette de Clara (services.pdf, décembre 2026) : en-tête bordeaux, bandeau rose,
+ * les offres Branding et Webdesign, puis le bloc « Sur mesure » en corail.
+ * Textes : src/data/services.json (Pages CMS, « Page Services »).
+ * Prix : ceux de l'accueil (src/data/accueil.json, « Page d'accueil → Offres »), une seule source.
+ */
 import Base from '../../layouts/Base.astro';
-import Fleche from '../../components/Fleche.astro';
-import { projetsTries, famillesDe, type Famille } from '../../lib/projets';
+import Bandeau from '../../components/Bandeau.astro';
+import TuileProjet from '../../components/TuileProjet.astro';
+import BandeContact from '../../components/BandeContact.astro';
+import { projetsTries, famillesDe, nomFamille, OBJET_CONTACT, type Famille } from '../../lib/projets';
 import { url } from '../../lib/url';
 import { typo } from '../../lib/typographie.mjs';
 import accueil from '../../data/accueil.json';
+import textes from '../../data/services.json';
 
-// Les prix sont ceux de l'accueil (src/data/accueil.json) : une seule source, modifiable dans Pages CMS
-function prixDe(famille: string) {
-  const o = accueil.offres.liste.find((x) => x.famille === famille);
-  return {
-    avant: o?.prixAvant || undefined,
-    montant: (o?.prix ?? '').replace(/\*$/, ''),
-    note: (o?.prixNote ?? '').replace(/^\*/, '') || undefined,
-  };
+interface DonneesOffre {
+  famille: Famille;
+  accroche: string;
+  pourVous: string[];
+  projet?: string; // chemin enregistré par Pages CMS : src/content/projets/<dossier>/index.md
+  travail: { texte: string; option?: boolean }[];
+  note?: string;
+  obtenez: string;
+  bouton: string;
 }
 
 const projets = await projetsTries();
-const projetsDe = (famille: Famille) => projets.filter((p) => famillesDe(p).includes(famille));
 
-interface Pole {
-  id: Famille;
-  nom: string;
-  paroles: string[]; // ce que dit le client
-  paroleEstUnBesoin?: boolean;
-  promesse?: string;
-  prix: { avant?: string; montant: string; note?: string };
-  travail: string[];
-  note?: string;
+// Le prix de la même famille sur l'accueil
+function prixDe(famille: Famille) {
+  const o = accueil.offres.liste.find((x) => x.famille === famille);
+  return { avant: o?.prixAvant || undefined, montant: o?.prix ?? '', note: o?.prixNote || undefined };
 }
 
-const poles: Pole[] = [
-  {
-    id: 'branding',
-    nom: 'Branding',
-    paroles: [
-      'Je démarre, je fais mes visuels moi-même et ça fait amateur.',
-      'Mon logo date du lancement et ne me ressemble plus.',
-    ],
-    promesse: 'Une marque qui inspire confiance, en création ou en refonte.',
-    prix: prixDe('branding'),
-    travail: [
-      'Brief',
-      'Atelier de marque',
-      'Moodboard',
-      'Deux pistes créatives',
-      'Logo et variantes',
-      'Couleurs et typographies',
-      'Charte graphique',
-      'Fichiers prêts pour le print et le web',
-      'Déclinaisons sur les supports du quotidien',
-    ],
-  },
-  {
-    id: 'webdesign',
-    nom: 'Webdesign',
-    paroles: ['Mon activité a évolué, mais mon site date du lancement et ne m’apporte pas de clients.'],
-    promesse: 'Un site à la hauteur de votre activité, qui transforme les visiteurs en clients.',
-    prix: prixDe('webdesign'),
-    travail: [
-      'Audit de l’existant',
-      'Atelier sur les objectifs et les clients',
-      'Arborescence et wireframes',
-      'Maquettes sur mesure',
-      'Version mobile',
-      'Guide de styles',
-      'Suivi de l’intégration',
-    ],
-    note: 'Je conçois le site, un développeur partenaire l’intègre. Vous gardez un seul interlocuteur, du premier rendez-vous à la mise en ligne, en création comme en refonte.',
-  },
-  {
-    id: 'print',
-    nom: 'Print',
-    paroles: ['Un support ponctuel, ou une identité à décliner.'],
-    paroleEstUnBesoin: true,
-    prix: prixDe('print'),
-    travail: [
-      'Flyer',
-      'Affiche',
-      'Brochure',
-      'Plaquette',
-      'Catalogue',
-      'Packaging',
-      'Papeterie',
-      'Kakémono',
-      'Signalétique',
-    ],
-    note: 'Livrés en fichiers prêts à imprimer.',
-  },
-];
+// Le projet de la tuile ; sans choix, le premier projet de la famille
+function projetDe(chemin: string | undefined, famille: Famille) {
+  if (!chemin) return projets.find((p) => famillesDe(p).includes(famille));
+  const dossier = chemin.replace(/\/index\.md$/, '').split('/').at(-1);
+  const projet = projets.find((p) => p.id === dossier);
+  if (!projet) throw new Error(`Page Services, offre ${nomFamille(famille)} : projet de la tuile introuvable (${chemin}).`);
+  return projet;
+}
 
-const etapes = [
-  { nom: 'Échanger', detail: 'Brief et atelier' },
-  { nom: 'Explorer', detail: 'Moodboard et pistes' },
-  { nom: 'Concevoir', detail: 'La piste retenue prend forme' },
-  { nom: 'Livrer et accompagner', detail: 'Les fichiers finaux, et un suivi après la livraison' },
-];
+const offres = (textes.offres as DonneesOffre[]).map((o) => ({
+  ...o,
+  nom: nomFamille(o.famille),
+  prix: prixDe(o.famille),
+  tuile: projetDe(o.projet, o.famille),
+  objet: OBJET_CONTACT[o.famille],
+}));
 ---
 
 <Base
-  titre="Services"
-  description="Branding, webdesign et print : créer ou refaire une identité de marque, concevoir un site qui vous ressemble, préparer vos supports imprimés."
+  titre="Services · Studio Joséphine, graphiste à Angers"
+  titreComplet
+  description="Branding, webdesign, print et packaging : découvrez les offres de Studio Joséphine, graphiste freelance à Angers, à partir de 890 €."
 >
-  <header class="conteneur grille page-tete">
-    <h1>Services</h1>
-    <p class="chapeau">
-      Que vous lanciez votre activité, que votre image ne soit plus à la hauteur ou que vous ayez besoin d’un support
-      ponctuel, je vous accompagne du premier échange aux fichiers finaux.
-    </p>
+  <header class="services-tete fond-fonce">
+    <div class="services-tete__contenu">
+      <p class="services-tete__surtitre">{typo(textes.surtitre)}</p>
+      <h1>{typo(textes.titre)}</h1>
+      <p class="services-tete__intro">{typo(textes.introduction)}</p>
+    </div>
   </header>
 
-  {
-    poles.map((pole, i) => (
-      <section id={pole.id} class="conteneur grille section pole" aria-labelledby={`${pole.id}-titre`}>
-        <header class="marge tete tete--collante">
-          <span class="numero" aria-hidden="true">{`0${i + 1}`}</span>
-          <h2 id={`${pole.id}-titre`} class="pole__nom">
-            <span class={`pastille pastille--${pole.id}`} aria-hidden="true" />
-            {pole.nom}
-          </h2>
-        </header>
-        <div class="corps pole__corps">
-          <div class="pole__paroles">
-            {!pole.paroleEstUnBesoin && <p class="pole__qui">Vous vous dites peut-être</p>}
-            {pole.paroleEstUnBesoin && <p class="pole__qui">Le besoin</p>}
-            {pole.paroles.map((parole) =>
-              pole.paroleEstUnBesoin ? (
-                <p class="pole__parole">{typo(parole)}</p>
-              ) : (
-                <blockquote class="pole__parole">
-                  <p>{typo(`«${parole}»`)}</p>
-                </blockquote>
-              ),
-            )}
-          </div>
-          {pole.promesse && (
-            <p class="pole__promesse">
-              <span class="pole__qui">Ce que vous obtenez</span>
-              {typo(pole.promesse)}
-            </p>
-          )}
-          <p class="pole__prix">
-            <span class="pole__qui">Tarif</span>
-            {pole.prix.avant && <>{typo(pole.prix.avant)} </>}
-            <strong>{typo(pole.prix.montant)}</strong>
-            {pole.prix.note && <> ({typo(pole.prix.note)})</>}
-          </p>
-          <div class="pole__travail">
-            <h3 class="pole__qui">Le travail comprend</h3>
-            <ul class="pole__liste">
-              {pole.travail.map((t) => (
+  <Bandeau mots={accueil.motsCles} variante="plein" fond="rose" label="Mes savoir-faire" />
+
+  <div class="offres-services">
+    {
+      offres.map((o) => (
+        <section class="offre-service" id={o.famille} aria-labelledby={`offre-${o.famille}`}>
+          <div class="offre-service__haut">
+            <h2 class="titre-section" id={`offre-${o.famille}`}>
+              {o.nom}
+            </h2>
+            <p class="offre-service__accroche">{typo(o.accroche)}</p>
+            <h3 class="offre-service__etiquette">Pour vous si…</h3>
+            <ul class="offre-service__pour-vous">
+              {o.pourVous.map((t) => (
                 <li>{typo(t)}</li>
               ))}
             </ul>
-            {pole.note && <p class="pole__note">{typo(pole.note)}</p>}
           </div>
-          {projetsDe(pole.id).length > 0 && (
-            <p class="pole__projets">
-              <span class="pole__qui">À voir</span>
-              {projetsDe(pole.id).map((p, k, tous) => (
-                <>
-                  <a href={url(`/projets/${p.id}/`)}>{typo(p.data.titre)}</a>
-                  {k < tous.length - 1 ? ', ' : ''}
-                </>
-              ))}
-            </p>
+
+          {o.tuile && (
+            <div class="offre-service__projet">
+              <TuileProjet
+                projet={o.tuile}
+                famille={o.famille}
+                balise="div"
+                niveauTitre={3}
+                sizes="(min-width: 64em) 36rem, 100vw"
+              />
+              <a class="offre-service__lien" href={url(`/projets/?famille=${o.famille}`)}>
+                Découvrir les projets de {o.nom.toLowerCase()}
+              </a>
+            </div>
           )}
-        </div>
-      </section>
-    ))
-  }
 
-  <section class="conteneur grille section" aria-labelledby="deroulement-titre">
-    <header class="marge tete">
-      <span class="numero" aria-hidden="true">04</span>
-      <h2 id="deroulement-titre">Comment ça se passe</h2>
-    </header>
-    <ol class="corps etapes">
-      {
-        etapes.map((etape, i) => (
-          <li>
-            <span class="etapes__numero" aria-hidden="true">
-              {i + 1}
-            </span>
-            <span class="etapes__nom">{etape.nom}</span>
-            <span class="etapes__detail">{typo(etape.detail)}</span>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
+          <div class="offre-service__travail">
+            <h3 class="offre-service__etiquette">Le travail comprend</h3>
+            <ul class="offre-service__liste">
+              {o.travail.map((t) => (
+                <li class:list={{ 'offre-service__option': t.option }}>
+                  {t.option && <span aria-hidden="true">+ </span>}
+                  {typo(t.texte)}
+                  {t.option && <span class="visually-hidden"> (en option)</span>}
+                </li>
+              ))}
+            </ul>
+            {o.note && <p class="offre-service__note">{typo(o.note)}</p>}
+          </div>
 
-  <section class="conteneur grille appel" aria-labelledby="appel-titre">
-    <h2 id="appel-titre">Parlons de votre projet</h2>
-    <p>Après un premier échange, je vous envoie une proposition chiffrée, définie à l’avance.</p>
-    <div class="appel__actions">
-      <a class="bouton" href={url('/contact/')}>Décrire mon projet <Fleche /></a>
-    </div>
-  </section>
+          <div class="offre-service__obtenez">
+            <h3 class="offre-service__etiquette">Ce que vous obtenez</h3>
+            <p>{typo(o.obtenez)}</p>
+          </div>
+
+          <div class="offre-service__achat">
+            <p class="offre-service__prix">
+              {o.prix.avant && <>{typo(o.prix.avant)} </>}
+              <strong>{typo(o.prix.montant)}</strong>
+            </p>
+            {o.prix.note && <p class="offre-service__prix-note">{typo(o.prix.note)}</p>}
+            <a class="bouton offre-service__bouton" href={url(`/contact/?objet=${o.objet}`)}>
+              {typo(o.bouton)}
+            </a>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <!-- Sur mesure : la bande corail d'appel au contact, avec ses propres textes -->
+  <div class="sur-mesure">
+    <BandeContact
+      titre={textes.surMesure.titre}
+      texte={textes.surMesure.texte}
+      bouton={textes.surMesure.bouton}
+      lien={`/contact/?objet=${OBJET_CONTACT.print}`}
+    />
+  </div>
 </Base>
 
 <style>
-  .pole__nom {
-    display: flex;
-    align-items: center;
-    gap: 0.4em;
+  /* ---------- En-tête bordeaux (maquette : texte à 156 px, comme le contenu sur 1 200 px) ---------- */
+  .services-tete {
+    background: var(--c-bordeaux);
+    color: var(--c-lin);
   }
 
-  .pole__nom .pastille {
-    width: 0.34em;
-    height: 0.32em;
+  .services-tete__contenu {
+    width: min(75rem, 100% - 2 * var(--marge));
+    margin-inline: auto;
+    padding-block: clamp(3rem, 0.5rem + 6.1vw, 6.25rem) clamp(3.5rem, 0.5rem + 6.8vw, 7rem);
   }
 
-  .pole__corps {
-    display: grid;
-    gap: var(--space-l);
-    align-content: start;
-  }
-
-  .pole__qui {
-    display: block;
-    margin-bottom: var(--space-2xs);
-    font-family: var(--font-texte);
-    font-size: var(--step--1);
-    font-weight: 500;
-    letter-spacing: 0.14em;
+  /* Comme la petite ligne du premier écran de l'accueil */
+  .services-tete__surtitre {
+    font-size: 1rem;
+    line-height: 1.3;
     text-transform: uppercase;
   }
 
-  .pole__paroles {
-    display: grid;
-    gap: var(--space-s);
+  /* Comme le titre du premier écran de l'accueil (50 px sur grand écran) */
+  .services-tete h1 {
+    max-inline-size: 12em;
+    margin-top: 0.4rem;
+    font-size: clamp(2rem, 3.31vw, 3.125rem);
+    line-height: 1.26;
+    letter-spacing: 0;
+    text-wrap: wrap;
   }
 
-  .pole__parole {
-    margin: 0;
-    max-inline-size: 30ch;
-    font-family: var(--font-titres);
-    font-size: var(--step-3);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.015em;
+  .services-tete__intro {
+    max-inline-size: 36rem;
+    margin-top: 1.7rem;
+    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.3125rem);
+    font-weight: 600;
+    line-height: 1.29;
+  }
+
+  /* ---------- Offres ---------- */
+  .offres-services {
+    width: min(75rem, 100% - 2 * var(--marge));
+    margin-inline: auto;
+    padding-block: clamp(3.5rem, 2.5rem + 3vw, 5rem) clamp(4rem, 2rem + 6vw, 9.75rem);
+  }
+
+  /* Mobile : nom, accroche, « Pour vous si… », « Le travail comprend », « Ce que vous obtenez », prix et bouton,
+     puis la tuile et son lien */
+  .offre-service {
+    display: grid;
+    gap: 2.25rem;
+  }
+
+  .offre-service + .offre-service {
+    margin-top: clamp(4.5rem, 2rem + 6.9vw, 8.75rem);
+  }
+
+  .offre-service__projet {
+    order: 1;
+  }
+
+  .offre-service__accroche {
+    max-inline-size: 26rem;
+    margin-top: 1.25rem;
+    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.3125rem);
+    font-weight: 600;
+    line-height: 1.29;
     text-wrap: balance;
   }
 
-  .pole__parole p {
-    margin: 0;
+  /* « Pour vous si… », « Le travail comprend », « Ce que vous obtenez » : petites capitales du texte courant */
+  .offre-service__etiquette {
+    font-family: var(--font-texte);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-transform: uppercase;
   }
 
-  .pole__promesse {
-    max-inline-size: 36ch;
-    padding-left: var(--space-s);
-    border-left: 2px solid var(--c-bordeaux);
-    font-size: var(--step-1);
-    font-weight: 500;
-    line-height: 1.45;
+  .offre-service__accroche + .offre-service__etiquette {
+    margin-top: 2rem;
   }
 
-  .pole__prix {
-    font-size: var(--step-1);
-  }
-
-  .pole__prix strong {
-    font-weight: 700;
-  }
-
-  .pole__liste {
+  .offre-service__pour-vous {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0.25rem;
+    max-inline-size: 30.5rem;
+    margin-top: 1rem;
+    padding-left: 1.5rem;
+    line-height: 1.31;
+  }
+
+  .offre-service__pour-vous li::marker {
+    font-size: 0.8em;
+  }
+
+  /* La tuile des réalisations, avec ses hauteurs */
+  .offre-service__projet :global(.tuile) {
+    height: 20rem;
+  }
+
+  .offre-service__lien {
+    display: inline-block;
+    margin-top: 0.375rem;
+  }
+
+  /* Le travail comprend : une colonne sur mobile, puis deux et trois ; un filet sous chaque élément */
+  .offre-service__liste {
+    display: grid;
     column-gap: var(--gouttiere);
-    margin: 0;
+    margin-top: 0.5rem;
     padding: 0;
     list-style: none;
   }
 
-  .pole__liste li {
-    padding-block: 0.55em;
-    border-top: var(--filet);
+  .offre-service__liste li {
+    padding-block: 0.5rem 0.75rem;
+    border-bottom: var(--filet);
+    line-height: 1.25;
   }
 
-  .pole__note {
-    max-inline-size: var(--mesure);
-    margin-top: var(--space-s);
+  .offre-service__option {
+    font-style: italic;
   }
 
-  .pole__projets a {
+  .offre-service__note {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    font-style: italic;
+  }
+
+  .offre-service__obtenez p {
+    max-inline-size: 30.5rem;
+    margin-top: 1rem;
+    line-height: 1.31;
+  }
+
+  /* Prix de l'accueil : capitales, le montant en gras */
+  .offre-service__prix {
     font-weight: 500;
+    line-height: 1.3;
+    text-transform: uppercase;
   }
 
-  @media (min-width: 64em) {
-    .pole__corps {
-      grid-template-columns: repeat(9, minmax(0, 1fr));
-      column-gap: var(--gouttiere);
-    }
-
-    .pole__paroles {
-      grid-column: 1 / 8;
-    }
-
-    .pole__promesse {
-      grid-column: 4 / 10;
-    }
-
-    .pole__prix,
-    .pole__travail,
-    .pole__projets {
-      grid-column: 1 / 10;
-    }
-  }
-
-  /* Comment ça se passe : quatre temps, en frise */
-  .etapes {
-    display: grid;
-    gap: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: none;
-  }
-
-  .etapes li {
-    display: grid;
-    grid-template-columns: 3rem 1fr;
-    column-gap: var(--space-s);
-    padding-block: var(--space-s);
-    border-top: var(--filet);
-  }
-
-  .etapes__numero {
-    grid-row: span 2;
-    font-family: var(--font-titres);
-    font-size: var(--step-4);
+  .offre-service__prix strong {
     font-weight: 700;
-    line-height: 1;
   }
 
-  .etapes__nom {
-    font-family: var(--font-titres);
-    font-size: var(--step-2);
-    font-weight: 400;
-    line-height: 1.15;
+  .offre-service__prix-note {
+    font-size: 0.875rem;
+    font-style: italic;
   }
 
-  .etapes__detail {
-    color: var(--c-texte-secondaire);
+  .offre-service__bouton {
+    min-width: min(15.6rem, 100%);
+    margin-top: 1.25rem;
   }
 
+  @media (min-width: 40em) {
+    .offre-service__projet :global(.tuile) {
+      height: 22.5rem;
+    }
+
+    .offre-service__liste {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Grand écran : deux colonnes (577 px et 46 px d'écart sur 1 200 px), « Le travail comprend » en trois */
   @media (min-width: 64em) {
-    .etapes {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      column-gap: var(--gouttiere);
+    .offre-service {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'haut projet'
+        'travail travail'
+        'obtenez achat';
+      column-gap: 2.875rem;
+      row-gap: 1.25rem;
+      align-items: start;
     }
 
-    .etapes li {
-      grid-template-columns: 1fr;
-      row-gap: var(--space-2xs);
-      align-content: start;
+    .offre-service__haut {
+      grid-area: haut;
     }
 
-    .etapes li:nth-child(2n) {
-      margin-top: var(--space-l);
+    .offre-service__projet {
+      grid-area: projet;
     }
 
-    .etapes__numero {
-      grid-row: auto;
+    .offre-service__travail {
+      grid-area: travail;
     }
+
+    .offre-service__obtenez {
+      grid-area: obtenez;
+      margin-top: 1.5rem;
+    }
+
+    .offre-service__achat {
+      grid-area: achat;
+      margin-top: 1.5rem;
+    }
+
+    .offre-service__liste {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 2.875rem;
+    }
+  }
+
+  /* Sur mesure : le titre sur deux lignes, comme la maquette (une phrase par ligne sur grand écran) */
+  .sur-mesure :global(h2) {
+    max-inline-size: 17em;
   }
 </style>

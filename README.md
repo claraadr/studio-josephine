@@ -58,6 +58,21 @@ La page `/projets/` reprend la maquette de Clara :
   (`src/lib/bento.ts`, `src/components/TuileProjet.astro`). Le visuel de la tuile est la couverture du projet ;
 - les avis des clients et la bande d'appel au contact de l'accueil, avec leurs propres titres.
 
+## Les services
+
+La page `/services/` reprend la maquette de Clara (services.pdf) ; ses textes sont dans Pages CMS, « Page Services » :
+
+- un en-tête bordeaux (surtitre, titre, introduction), puis le bandeau défilant de l'accueil, ici en rose
+  (`<Bandeau variante="plein" fond="rose">`) ;
+- une section par offre, Branding puis Webdesign : à gauche le nom, l'accroche et « Pour vous si… » ; à droite
+  une tuile de la page Réalisations (le projet choisi dans le CMS, avec le seul cartouche de l'offre) et le lien
+  vers les réalisations déjà filtrées (`/projets/?famille=branding`) ; puis « Le travail comprend » sur trois
+  colonnes (un élément coché « Option » passe en italique, précédé d'un « + ») et sa note ; enfin « Ce que vous
+  obtenez », le prix et le bouton. Sur mobile, tout passe sur une colonne et la tuile vient en dernier ;
+- le prix de chaque offre est celui de l'accueil (« Page d'accueil → Offres », même famille) : une seule source ;
+- le bloc « Sur mesure » : la bande corail d'appel au contact, avec ses propres textes, dont le bouton coche
+  « Un support imprimé » dans le formulaire.
+
 ## Modifier le site avec Pages CMS
 
 [Pages CMS](https://pagescms.org) est une interface gratuite pour modifier le site sans toucher au code :
@@ -81,6 +96,7 @@ avec son adresse email ; il n'a pas besoin de compte GitHub.
 | **Projets** | Les fiches projets : textes, cartes de l'accueil, avis des clients, logos et images | `src/content/projets/*/index.md` |
 | **Page d'accueil** | Tous les textes de l'accueil, les cinq visuels de la pile du premier écran, les trois offres et leurs prix (repris sur la page Services) | `src/data/accueil.json` |
 | **Page Réalisations** | Le surtitre, le titre et l'introduction, les titres des avis et de la bande de contact | `src/data/realisations.json` |
+| **Page Services** | L'en-tête, et pour chaque offre : accroche, « Pour vous si… », projet de la tuile, « Le travail comprend », note, « Ce que vous obtenez », bouton ; le bloc « Sur mesure ». Les prix restent ceux de l'accueil | `src/data/services.json` |
 | **Coordonnées et mentions légales** | Email, LinkedIn, ville, statut, SIRET, adresse, durée de conservation, service de formulaires | `src/data/studio.json` |
 | **Images des projets** | La médiathèque : déposer les images et les logos (un dossier par projet, conseillé) | `src/assets/projets/` |
 
@@ -231,6 +247,7 @@ permet d'indiquer un Chromium déjà installé.
 .pages.yml                 configuration de Pages CMS
 src/data/accueil.json      textes et prix de l'accueil (prix repris sur la page Services)
 src/data/realisations.json textes de la page Réalisations
+src/data/services.json     textes de la page Services (prix lus dans accueil.json)
 src/data/studio.json       coordonnées du studio et mentions légales
 src/config.ts              lit studio.json ; formulaire, indexation
 src/content/projets/       un dossier par projet : son index.md

@@ -10,6 +10,9 @@ export const familles: { id: Famille; nom: string }[] = [
   { id: 'print', nom: 'Print' },
 ];
 
+/** Objet déjà coché dans le formulaire de contact quand on arrive depuis le bouton d'une offre (/contact/?objet=…). */
+export const OBJET_CONTACT: Record<Famille, string> = { branding: 'identite', webdesign: 'site', print: 'imprime' };
+
 export function nomFamille(id: Famille): string {
   return familles.find((f) => f.id === id)?.nom ?? id;
 }

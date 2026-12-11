@@ -386,6 +386,123 @@ content:
         type: string
         required: true
 
+  # ---------- Page Services ----------
+  - name: services
+    label: "Page Services"
+    description: "Les textes de la page Services. Les prix viennent de l'accueil (« Page d'accueil → Offres ») : une seule source."
+    type: file
+    path: src/data/services.json
+    format: json
+    fields:
+      - name: surtitre
+        label: "En-tête, petite ligne au-dessus du titre"
+        description: "Mise en capitales automatiquement."
+        type: string
+        required: true
+      - name: titre
+        label: "En-tête, titre"
+        type: string
+        required: true
+      - name: introduction
+        label: "En-tête, introduction"
+        type: text
+        required: true
+      - name: offres
+        label: "Offres"
+        description: "Dans l'ordre d'affichage, une par famille. Le prix est celui de l'offre de la même famille sur l'accueil."
+        type: object
+        required: true
+        list:
+          min: 1
+          max: 3
+          collapsible:
+            collapsed: true
+            summary: "{index}. {famille}"
+        fields:
+          - name: famille
+            label: "Famille"
+            description: "Donne le nom de l'offre, le cartouche de la tuile, le filtre du lien vers les réalisations, le prix (repris de l'accueil) et l'objet coché dans le formulaire de contact."
+            type: select
+            required: true
+            options:
+              values:
+                - value: branding
+                  label: "Branding"
+                - value: webdesign
+                  label: "Webdesign"
+                - value: print
+                  label: "Print"
+          - name: accroche
+            label: "Accroche"
+            description: "Sous le nom de l'offre."
+            type: text
+            required: true
+          - name: pourVous
+            label: "« Pour vous si… »"
+            description: "Une phrase par ligne de la liste à puces."
+            type: string
+            required: true
+            list: true
+          - name: projet
+            label: "Projet de la tuile"
+            description: "Le projet mis en avant à droite (sa couverture et son nom). Choisissez un projet de cette famille."
+            type: reference
+            required: true
+            options:
+              collection: projets
+              label: "{titre}"
+              search: titre
+          - name: travail
+            label: "« Le travail comprend »"
+            description: "Dans l'ordre de lecture, ligne par ligne (trois par ligne sur grand écran)."
+            type: object
+            required: true
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{texte}"
+            fields:
+              - name: texte
+                label: "Élément"
+                type: string
+                required: true
+              - name: option
+                label: "Option"
+                description: "En italique, précédé d'un « + »."
+                type: boolean
+                default: false
+          - name: note
+            label: "Note sous la liste"
+            description: "Facultatif. En italique, en petit."
+            type: text
+          - name: obtenez
+            label: "« Ce que vous obtenez »"
+            type: text
+            required: true
+          - name: bouton
+            label: "Texte du bouton"
+            description: "Le bouton ouvre le formulaire de contact avec l'objet de la famille déjà coché."
+            type: string
+            required: true
+      - name: surMesure
+        label: "Bloc « Sur mesure »"
+        description: "La bande corail en bas de la page. Son bouton ouvre le formulaire de contact avec « Un support imprimé » déjà coché."
+        type: object
+        required: true
+        fields:
+          - name: titre
+            label: "Titre"
+            type: string
+            required: true
+          - name: texte
+            label: "Texte"
+            type: text
+            required: true
+          - name: bouton
+            label: "Texte du bouton"
+            type: string
+            required: true
+
   # ---------- Coordonnées ----------
   - name: studio
     label: "Coordonnées et mentions légales"

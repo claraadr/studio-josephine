@@ -11,19 +11,26 @@
 interface Props {
   mots: string[];
   label?: string;
-  /** « plein » : bande bordeaux et capitales lin (maquette de l'accueil). */
+  /** « plein » : bande de couleur et capitales (maquettes de l'accueil et des services). */
   variante?: 'filet' | 'plein';
+  /** Couleur de la bande « plein » : bordeaux (texte lin, accueil) ou une couleur claire (texte bordeaux, services en rose). */
+  fond?: 'bordeaux' | 'rose' | 'anis' | 'corail';
   /** Ce que le bouton pause arrête, pour son libellé : le bandeau seul, ou toutes les animations autour. */
   pause?: 'bandeau' | 'animations';
 }
-const { mots, label = 'Savoir-faire', variante = 'filet', pause = 'bandeau' } = Astro.props;
+const { mots, label = 'Savoir-faire', variante = 'filet', fond = 'bordeaux', pause = 'bandeau' } = Astro.props;
+const plein = variante === 'plein';
 const libelles = {
   bandeau: ['Mettre le bandeau en pause', 'Relancer le bandeau'],
   animations: ['Mettre les animations en pause', 'Relancer les animations'],
 }[pause];
 ---
 
-<section class:list={['bandeau', { 'bandeau--plein fond-fonce': variante === 'plein' }]} aria-label={label} data-pause="false">
+<section
+  class:list={['bandeau', plein && `bandeau--plein bandeau--${fond}`, { 'fond-fonce': plein && fond === 'bordeaux' }]}
+  aria-label={label}
+  data-pause="false"
+>
   <button
     class="bandeau__pause"
     type="button"

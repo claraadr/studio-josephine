@@ -12,7 +12,7 @@ import vichy from '../assets/textures/vichy.jpg';
 import PileProjets from '../components/PileProjets.astro';
 import CarrouselAvis from '../components/CarrouselAvis.astro';
 import BandeContact from '../components/BandeContact.astro';
-import { projetsTries } from '../lib/projets';
+import { projetsTries, OBJET_CONTACT, type Famille } from '../lib/projets';
 import { url } from '../lib/url';
 import { typo } from '../lib/typographie.mjs';
 import { studio } from '../config';
@@ -22,8 +22,7 @@ const projets = (await projetsTries()).filter((p) => p.data.accueil);
 
 // Textes de l'accueil : src/data/accueil.json (modifiable dans Pages CMS, « Page d'accueil »)
 const motsCles = accueil.motsCles;
-const objetContact: Record<string, string> = { branding: 'identite', webdesign: 'site', print: 'imprime' };
-const offres = accueil.offres.liste.map((o) => ({ ...o, objet: objetContact[o.famille] ?? '' }));
+const offres = accueil.offres.liste.map((o) => ({ ...o, objet: OBJET_CONTACT[o.famille as Famille] ?? '' }));
 
 // Visuels du premier écran (Pages CMS, « Page d'accueil ») : jusqu'à cinq images, empilées ; la 1re est sur le dessus.
 // Elles viennent de la médiathèque « Images des projets » ; on les retrouve par leur chemin après « assets/ ».
