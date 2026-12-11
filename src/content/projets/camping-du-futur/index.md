@@ -30,4 +30,5 @@ avis:
   ordre: 3
 couverture:
   image: ../../../assets/projets/camping-du-futur/carte-de-visite_camping-du-futur.webp
+  alt: carte de visite Camping du Futur
 ---
