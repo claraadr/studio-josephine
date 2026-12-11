@@ -471,13 +471,29 @@ code {
   height: 0.9rem;
 }
 
-/* Variante pleine (maquette) : bande bordeaux, capitales lin séparées par des puces */
+/* Variante pleine (maquettes) : bande de couleur, capitales séparées par des puces.
+   Bordeaux et texte lin sur l'accueil ; sur une couleur claire, texte bordeaux (rose sur la page Services) */
 .bandeau--plein {
   gap: 0;
   padding-inline: 0;
   border: 0;
   background: var(--c-bordeaux);
   color: var(--c-lin);
+}
+
+.bandeau--rose {
+  background: var(--c-rose);
+  color: var(--c-bordeaux);
+}
+
+.bandeau--anis {
+  background: var(--c-anis);
+  color: var(--c-bordeaux);
+}
+
+.bandeau--corail {
+  background: var(--c-corail);
+  color: var(--c-bordeaux);
 }
 
 .bandeau--plein .bandeau__fenetre {
@@ -503,14 +519,15 @@ code {
   background: none;
 }
 
+/* Bouton pause : la couleur du texte, filet à 55 % (lin sur bordeaux, bordeaux sur une couleur claire) */
 .bandeau--plein .bandeau__pause {
   order: 2;
   width: 2rem;
   height: 2rem;
   margin-inline: var(--space-xs) var(--space-s);
-  border-color: rgb(243 238 230 / 0.55);
-  background: var(--c-bordeaux);
-  color: var(--c-lin);
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  background: transparent;
+  color: inherit;
 }
 
 @keyframes bandeau {

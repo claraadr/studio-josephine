@@ -2,7 +2,8 @@
 /**
  * Bande corail d'appel au contact, en bas de l'accueil et des réalisations (maquettes).
  * Le texte et le bouton viennent de src/data/accueil.json (Pages CMS, « Page d'accueil ») ;
- * le titre peut changer selon la page.
+ * le titre peut changer selon la page. La page Services y met son bloc « Sur mesure » :
+ * ses propres titre, texte et bouton, et un objet déjà coché dans le formulaire de contact.
  */
 import { url } from '../lib/url';
 import { typo } from '../lib/typographie.mjs';
@@ -10,16 +11,25 @@ import accueil from '../data/accueil.json';
 
 interface Props {
   titre?: string;
+  texte?: string;
+  bouton?: string;
+  /** Adresse du bouton, par exemple '/contact/?objet=imprime'. */
+  lien?: string;
 }
-const { titre = accueil.contact.titre } = Astro.props;
+const {
+  titre = accueil.contact.titre,
+  texte = accueil.contact.texte,
+  bouton = accueil.contact.bouton,
+  lien = '/contact/',
+} = Astro.props;
 ---
 
 <section class="bande-contact" aria-labelledby="bande-contact-titre">
   <h2 id="bande-contact-titre">{typo(titre)}</h2>
   <p>
-    {typo(accueil.contact.texte)}
+    {typo(texte)}
   </p>
-  <a class="bouton bouton--anis" href={url('/contact/')}>{typo(accueil.contact.bouton)}</a>
+  <a class="bouton bouton--anis" href={url(lien)}>{typo(bouton)}</a>
 </section>
 
 <style>

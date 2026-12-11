@@ -1,0 +1,61 @@
+{
+  "surtitre": "Services",
+  "titre": "Une image à la hauteur de votre travail",
+  "introduction": "Que vous lanciez votre activité, que votre image ne vous ressemble plus ou que vous ayez besoin d’un support ponctuel, je vous accompagne du premier échange aux fichiers finaux.",
+  "offres": [
+    {
+      "famille": "branding",
+      "accroche": "Une identité qui vous ressemble et qui inspire confiance",
+      "pourVous": [
+        "Vous lancez votre activité et vous voulez démarrer avec une image professionnelle.",
+        "Vous voulez qu’on vous reconnaisse au premier coup d’œil, sur tous vos supports.",
+        "Votre logo date du lancement et ne vous ressemble plus.",
+        "Votre travail est solide, mais votre image ne le montre pas encore."
+      ],
+      "projet": "src/content/projets/camping-du-futur/index.md",
+      "travail": [
+        { "texte": "Questionnaire stratégique" },
+        { "texte": "Atelier de marque, ou audit en cas de refonte" },
+        { "texte": "2 à 3 pistes créatives (moodboards)" },
+        { "texte": "Propositions de logo" },
+        { "texte": "Logo et variantes" },
+        { "texte": "Typographies, couleurs, éléments graphiques" },
+        { "texte": "Charte graphique" },
+        { "texte": "Déclinaisons sur les supports du quotidien", "option": true },
+        { "texte": "Fichiers prêts pour le print et le web" }
+      ],
+      "note": "Le contenu exact dépend de la formule, détaillée dans votre proposition.",
+      "obtenez": "Une identité cohérente et facile à reconnaître, prête à être utilisée partout, de votre carte de visite à votre compte Instagram.",
+      "bouton": "Créer mon identité"
+    },
+    {
+      "famille": "webdesign",
+      "accroche": "Un site à la hauteur de votre activité, qui transforme les visiteurs en clients",
+      "pourVous": [
+        "Vous lancez votre activité et il vous faut un premier site.",
+        "Votre activité a évolué, mais votre site date du lancement.",
+        "Votre site ne vous apporte pas de clients.",
+        "Vous voulez un site clair, aussi agréable sur mobile que sur ordinateur."
+      ],
+      "projet": "src/content/projets/ehop/index.md",
+      "travail": [
+        { "texte": "Questionnaire stratégique" },
+        { "texte": "Audit de l’existant" },
+        { "texte": "Architecture et cadrage" },
+        { "texte": "Webdesign UX/UI responsive" },
+        { "texte": "Trame de contenu" },
+        { "texte": "Guide de styles" },
+        { "texte": "Suivi de l’intégration" },
+        { "texte": "Fichiers sources" }
+      ],
+      "note": "Intégration réalisée par un prestataire partenaire",
+      "obtenez": "Un site clair et agréable à parcourir, où vos visiteurs trouvent ce qu’ils cherchent et passent à l’action : réserver, acheter ou vous contacter.",
+      "bouton": "Imaginer mon site"
+    }
+  ],
+  "surMesure": {
+    "titre": "Chaque demande est différente. Racontez-moi la vôtre.",
+    "texte": "Un packaging pour votre nouveau produit, une plaquette pour un salon, des modèles pour vos réseaux sociaux… Je vous propose une réponse sur mesure, avec un devis que vous validez avant que je commence.",
+    "bouton": "On en parle ?"
+  }
+}

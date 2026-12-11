@@ -3,25 +3,45 @@
  * Une tuile de la grille des réalisations (maquette) : le visuel de couverture (Pages CMS,
  * « Couverture »), un dégradé bordeaux, le nom du projet et ses disciplines. Toute la tuile est un lien.
  * Au survol et au focus clavier : le visuel zoome, le dégradé monte et une flèche apparaît.
+ * Aussi sur la page Services, seule (balise="div") : elle n'y montre que le cartouche de l'offre (famille).
  */
 import Visuel from './Visuel.astro';
 import Cartouche from './Cartouche.astro';
 import Fleche from './Fleche.astro';
 import { url } from '../lib/url';
 import { typo } from '../lib/typographie.mjs';
-import { familleDiscipline, famillesDe, type Projet } from '../lib/projets';
+import { familleDiscipline, famillesDe, nomFamille, type Famille, type Projet } from '../lib/projets';
 import type { FormatTuile } from '../lib/bento';
 
 interface Props {
   projet: Projet;
-  format: FormatTuile;
+  /** Format dans la grille des réalisations. */
+  format?: FormatTuile;
+  /** Ne montrer que le cartouche de cette famille (page Services). Sans valeur : toutes les disciplines. */
+  famille?: Famille;
+  /** « li » dans la grille des réalisations, « div » pour une tuile seule. */
+  balise?: 'li' | 'div';
+  /** Niveau du titre du projet : 3 sous un titre de section (page Services). */
+  niveauTitre?: 2 | 3;
+  sizes?: string;
 }
 
-const { projet, format } = Astro.props;
+const {
+  projet,
+  format,
+  famille,
+  balise: Balise = 'li',
+  niveauTitre = 2,
+  sizes = '(min-width: 64em) 49rem, (min-width: 40em) 50vw, 100vw',
+} = Astro.props;
 const d = projet.data;
+const Titre = niveauTitre === 3 ? 'h3' : 'h2';
+const cartouches = famille
+  ? [{ texte: nomFamille(famille), famille }]
+  : d.disciplines.map((discipline) => ({ texte: discipline, famille: familleDiscipline(discipline) }));
 ---
 
-<li class={`tuile tuile--${format}`} data-familles={famillesDe(projet).join(' ')}>
+<Balise class:list={['tuile', format && `tuile--${format}`]} data-familles={famillesDe(projet).join(' ')}>
   <a class="tuile__lien" href={url(`/projets/${projet.id}/`)}>
     <div class="tuile__visuel">
       {
@@ -29,7 +49,7 @@ const d = projet.data;
           <Visuel
             image={d.couverture.image}
             alt={d.couverture.alt}
-            sizes="(min-width: 64em) 49rem, (min-width: 40em) 50vw, 100vw"
+            sizes={sizes}
           />
         ) : (
           <div class="tuile__vide" />
@@ -38,12 +58,12 @@ const d = projet.data;
     </div>
     <span class="tuile__voile" aria-hidden="true"></span>
     <div class="tuile__texte">
-      <h2 class="tuile__titre">{typo(d.titre)}</h2>
+      <Titre class="tuile__titre">{typo(d.titre)}</Titre>
       <ul class="cartouches tuile__cartouches" aria-label="Disciplines">
         {
-          d.disciplines.map((discipline) => (
+          cartouches.map((c) => (
             <li>
-              <Cartouche famille={familleDiscipline(discipline)}>{discipline}</Cartouche>
+              <Cartouche famille={c.famille}>{c.texte}</Cartouche>
             </li>
           ))
         }
@@ -51,7 +71,7 @@ const d = projet.data;
     </div>
     <span class="tuile__fleche"><Fleche /></span>
   </a>
-</li>
+</Balise>
 
 <style>
   /*
